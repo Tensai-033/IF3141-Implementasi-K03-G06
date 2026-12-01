@@ -21,7 +21,7 @@ export class OnlineOrdersPopup extends AbstractAwaitablePopup {
 
     setup() {
         super.setup();
-        this.store = onlineOrdersStore;
+        this.store = useState(onlineOrdersStore);
         this.notification = useService("pos_notification");
         this.orm = useService("orm");
         this.rpc = useService("rpc");

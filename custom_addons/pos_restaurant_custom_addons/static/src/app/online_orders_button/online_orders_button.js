@@ -1,6 +1,6 @@
 /** @odoo-module */
 
-import { Component, onMounted, onWillUnmount } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { usePos } from "@point_of_sale/app/store/pos_hook";
 import { onlineOrdersStore } from "@pos_restaurant_custom_addons/app/store/online_orders_store";
@@ -14,7 +14,7 @@ export class OnlineOrdersButton extends Component {
 
     setup() {
         super.setup();
-        this.store = onlineOrdersStore;
+        this.store = useState(onlineOrdersStore);
         this.popup = useService("popup");
         this.orm = useService("orm");
         this.pos = usePos();

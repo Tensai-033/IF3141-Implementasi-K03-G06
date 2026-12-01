@@ -60,9 +60,18 @@ class OnlineOrderWebhookController(http.Controller):
             ]
             notes = "Simulasi pesanan dengan menu tidak valid (FR-02 retry)"
         else:
-            products = env["product.product"].sudo().search([("available_in_pos", "=", True)], limit=10)
+            domain = [
+                ("available_in_pos", "=", True),
+                ("type", "!=", "service"),
+                ("name", "not ilike", "Discount"),
+                ("name", "not ilike", "Tips"),
+            ]
+            products = env["product.product"].sudo().search(domain, limit=10)
             if not products:
-                products = env["product.product"].sudo().search([], limit=10)
+                products = env["product.product"].sudo().search(
+                    [("name", "not ilike", "Discount"), ("name", "not ilike", "Tips")],
+                    limit=10,
+                )
             chosen = random.sample(list(products), min(len(products), 2)) if products else []
             sauces = ["Saus Madu", "Sambal Korek", "Saus Blackpepper", "Tanpa Saus"]
             portions = ["Porsi Normal", "Nasi Dipisah", "Tidak Pedas"]
