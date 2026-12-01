@@ -1,20 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Kategori Hak Akses Modul Restoran & Pesanan Online -->
     <record id="module_category_pos_restaurant_custom" model="ir.module.category">
         <field name="name">Integrasi Pesanan Online &amp; Restoran</field>
         <field name="sequence">50</field>
     </record>
 
+    <!-- Level 1: Petugas / Kasir Cabang (POS, Pesanan Online, Input Petty Cash) -->
     <record id="group_online_order_user" model="res.groups">
         <field name="name">Petugas / Kasir</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
+    <!-- Level 2: Finance & Rekonsiliasi (Rekonsiliasi Harian, Kategori Kas Kecil, Batas Toleransi) -->
+    <record id="group_restaurant_finance" model="res.groups">
+        <field name="name">Finance &amp; Rekonsiliasi</field>
+        <field name="category_id" ref="module_category_pos_restaurant_custom"/>
+        <field name="implied_ids" eval="[(4, ref('group_online_order_user'))]"/>
+    </record>
+
+    <!-- Level 3: Manager Restoran / General Manager (Akses Penuh & Konfigurasi) -->
     <record id="group_online_order_manager" model="res.groups">
         <field name="name">Manager Restoran</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('group_online_order_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('group_restaurant_finance'))]"/>
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 </odoo>
