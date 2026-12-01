@@ -1,1 +1,1 @@
-# Tests for pos_restaurant_custom_addons
+from . import test_f04_f05

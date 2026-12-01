@@ -3,99 +3,88 @@
 import { reactive } from "@odoo/owl";
 
 /**
- * Store Layanan Pesanan Online Delivery
- * Terintegrasi untuk platform: Sheepo Food, Grob Food, dan Gejok Food
+ * Store Layanan Pesanan Online Delivery (F-04)
+ * Terintegrasi dengan model backend `online.order` (GoFood/Gejok, GrabFood/Grob, ShopeeFood/Sheepo)
  */
 export const onlineOrdersStore = reactive({
-    orders: [
-        {
-            id: "GRB-8901",
-            platform: "grob",
-            platform_name: "GrobFood",
-            customer_name: "Budi Santoso",
-            customer_phone: "0812-3456-7890",
-            driver_name: "Wowo Supratno (Grob)",
-            driver_plate: "B 4521 TZX",
-            notes: "Sambal dipisah, tolong dipercepat ya mas.",
-            created_at: "10:15 WIB",
-            ready_by: "10:35 WIB", // Target pesanan harus selesai disiapkan
-            items: [
-                { name: "Nasi Goreng Spesial", qty: 2, price: 35000 },
-                { name: "Es Teh Manis", qty: 2, price: 8000 },
-            ],
-            subtotal: 86000,
-            discount_amount: 15000, // Diskon langsung dalam nominal Rupiah (-Rp 15.000)
-            total: 71000,
-            status: "pending", // 'pending' | 'accepted' | 'rejected'
-        },
-        {
-            id: "SHP-3312",
-            platform: "sheepo",
-            platform_name: "SheepoFood",
-            customer_name: "Siti Rahma",
-            customer_phone: "0857-1122-3344",
-            driver_name: "Udin Samsudin (Sheepo)",
-            driver_plate: "D 3390 ABK",
-            notes: "Jus alpukat gulanya sedikit saja.",
-            created_at: "10:28 WIB",
-            ready_by: "10:45 WIB", // Target pesanan harus selesai disiapkan
-            items: [
-                { name: "Ayam Bakar Madu", qty: 1, price: 42000 },
-                { name: "Nasi Putih", qty: 1, price: 7000 },
-                { name: "Jus Alpukat", qty: 1, price: 18000 },
-            ],
-            subtotal: 67000,
-            discount_amount: 10000, // Diskon promo langsung Rupiah (-Rp 10.000)
-            total: 57000,
-            status: "pending",
-        },
-        {
-            id: "GJK-5542",
-            platform: "gejok",
-            platform_name: "GejokFood",
-            customer_name: "Dimas Anggara",
-            customer_phone: "0819-9988-7766",
-            driver_name: "Rudi (Gejok)",
-            driver_plate: "F 1289 CCD",
-            notes: "Driver sudah otw ke resto.",
-            created_at: "10:35 WIB",
-            ready_by: "10:50 WIB", // Target pesanan harus selesai disiapkan
-            items: [
-                { name: "Mie Goreng Seafood", qty: 1, price: 38000 },
-                { name: "Air Mineral Dingin", qty: 1, price: 5000 },
-            ],
-            subtotal: 43000,
-            discount_amount: 5000, // Diskon langsung Rupiah (-Rp 5.000)
-            total: 38000,
-            status: "pending",
-        },
-    ],
+    orders: [],
+    loading: false,
+    loaded: false,
+    simulateSyncFailure: false,
 
-    // Daftar pesanan pending (belum di-ACC/tolak)
     get pendingOrders() {
         return this.orders.filter((order) => order.status === "pending");
     },
 
-    // Counter notifikasi lonceng
+    get activeOrders() {
+        return this.orders.filter((order) =>
+            ["accepted", "cooking", "ready"].includes(order.status)
+        );
+    },
+
+    get historyOrders() {
+        return this.orders.filter((order) =>
+            ["done", "rejected", "failed"].includes(order.status)
+        );
+    },
+
     get pendingCount() {
         return this.pendingOrders.length;
     },
 
-    // Aksi ACC / Terima Pesanan Online
-    acceptOrder(orderId) {
-        const order = this.orders.find((o) => o.id === orderId);
-        if (order) {
-            order.status = "accepted";
-        }
-        return order;
+    get activeCount() {
+        return this.activeOrders.length;
     },
 
-    // Aksi Tolak Pesanan Online
-    rejectOrder(orderId) {
-        const order = this.orders.find((o) => o.id === orderId);
-        if (order) {
-            order.status = "rejected";
+    async loadOrders(orm, branchId = false) {
+        if (!orm) return this.orders;
+        this.loading = true;
+        try {
+            const data = await orm.call("online.order", "get_pos_online_orders", [
+                branchId || false,
+            ]);
+            this.orders = Array.isArray(data) ? data : [];
+            this.loaded = true;
+        } catch (err) {
+            console.warn("Gagal memuat pesanan online dari server:", err);
+        } finally {
+            this.loading = false;
         }
-        return order;
+        return this.orders;
+    },
+
+    async updateOrderStatus(orm, orderId, newState) {
+        const updated = await orm.call("online.order", "update_pos_order_status", [
+            orderId,
+            newState,
+            Boolean(this.simulateSyncFailure),
+        ]);
+        this._upsertOrder(updated);
+        return updated;
+    },
+
+    async retrySync(orm, orderId) {
+        const updated = await orm.call("online.order", "retry_pos_order_sync", [orderId]);
+        this._upsertOrder(updated);
+        return updated;
+    },
+
+    async simulateIncomingOrder(rpc, orm, branchId = false, simulateInvalid = false) {
+        const result = await rpc("/api/pos/online-order/simulate-dummy", {
+            branch_id: branchId || false,
+            simulate_invalid: simulateInvalid,
+        });
+        await this.loadOrders(orm, branchId);
+        return result;
+    },
+
+    _upsertOrder(updated) {
+        if (!updated || !updated.id) return;
+        const idx = this.orders.findIndex((o) => o.id === updated.id);
+        if (idx >= 0) {
+            this.orders[idx] = updated;
+        } else {
+            this.orders.unshift(updated);
+        }
     },
 });
