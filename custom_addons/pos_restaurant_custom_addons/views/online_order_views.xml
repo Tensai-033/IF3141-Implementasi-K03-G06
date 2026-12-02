@@ -5,16 +5,26 @@
         <field name="name">online.order.tree</field>
         <field name="model">online.order</field>
         <field name="arch" type="xml">
-            <tree string="Daftar Pesanan Online" decoration-info="state == 'pending'" decoration-success="state == 'accepted'" decoration-danger="state == 'rejected'">
+            <tree string="Daftar Pesanan Online"
+                  decoration-info="state == 'pending'"
+                  decoration-primary="state in ('accepted', 'cooking', 'ready')"
+                  decoration-success="state == 'done'"
+                  decoration-danger="state in ('rejected', 'failed')">
                 <field name="name"/>
                 <field name="platform" widget="badge" decoration-warning="platform == 'sheepo'" decoration-success="platform == 'grob'" decoration-danger="platform == 'gejok'"/>
+                <field name="branch_id" optional="show"/>
                 <field name="customer_name"/>
                 <field name="driver_name"/>
                 <field name="ready_by"/>
                 <field name="subtotal_amount"/>
                 <field name="discount_amount"/>
                 <field name="total_amount"/>
-                <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'accepted'" decoration-danger="state == 'rejected'"/>
+                <field name="sync_status" widget="badge" decoration-success="sync_status == 'synced'" decoration-warning="sync_status == 'pending_sync'" decoration-danger="sync_status == 'sync_failed'"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'pending'"
+                       decoration-primary="state in ('accepted', 'cooking', 'ready')"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state in ('rejected', 'failed')"/>
             </tree>
         </field>
     </record>
@@ -25,9 +35,14 @@
         <field name="arch" type="xml">
             <form string="Pesanan Online">
                 <header>
-                    <button name="action_accept" string="ACC / Terima Pesanan" type="object" class="btn-success" invisible="state != 'pending'"/>
+                    <button name="action_accept" string="Terima Pesanan (ACC)" type="object" class="btn-success" invisible="state != 'pending'"/>
                     <button name="action_reject" string="Tolak Pesanan" type="object" class="btn-danger" invisible="state != 'pending'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="pending,accepted,rejected"/>
+                    <button name="action_start_cooking" string="Mulai Masak" type="object" class="btn-primary" invisible="state != 'accepted'"/>
+                    <button name="action_mark_ready" string="Siap Diambil" type="object" class="btn-warning" invisible="state != 'cooking'"/>
+                    <button name="action_complete" string="Selesai (Diserahkan)" type="object" class="btn-success" invisible="state != 'ready'"/>
+                    <button name="action_retry_status_sync" string="Kirim Ulang Status ke Platform" type="object" class="btn-secondary" invisible="sync_status != 'sync_failed'"/>
+                    <button name="retry_failed_processing" string="Coba Ulang Validasi" type="object" class="btn-secondary" invisible="not last_error or state == 'failed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,accepted,cooking,ready,done"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -38,20 +53,51 @@
                     <group>
                         <group string="Platform &amp; Pelanggan">
                             <field name="platform" widget="radio"/>
+                            <field name="platform_order_id"/>
+                            <field name="branch_id"/>
                             <field name="customer_name"/>
                             <field name="customer_phone"/>
+                            <field name="order_time"/>
                             <field name="ready_by" placeholder="e.g. 10:35 WIB"/>
                         </group>
-                        <group string="Driver / Ojol">
+                        <group string="Driver / Ojol &amp; Sinkronisasi">
                             <field name="driver_name"/>
                             <field name="driver_phone"/>
                             <field name="driver_plate"/>
+                            <field name="sync_status" widget="badge"/>
+                            <field name="sync_retry_count"/>
+                            <field name="last_sync_at"/>
+                            <field name="last_sync_error" invisible="not last_sync_error"/>
                         </group>
                     </group>
+                    <notebook>
+                        <page string="Rincian Item Menu">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="qty"/>
+                                    <field name="sauce_variant"/>
+                                    <field name="portion_note"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="Total"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Log Retry &amp; Error Webhook" invisible="not last_error and retry_count == 0">
+                            <group>
+                                <field name="retry_count"/>
+                                <field name="first_retry_at"/>
+                                <field name="failure_notified"/>
+                                <field name="last_error"/>
+                            </group>
+                        </page>
+                    </notebook>
                     <group string="Pembayaran (Rupiah) &amp; Catatan">
                         <group>
                             <field name="subtotal_amount"/>
                             <field name="discount_amount"/>
+                            <field name="tax_amount"/>
                             <field name="total_amount" class="oe_subtotal_footer_separator"/>
                         </group>
                         <group>

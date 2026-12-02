@@ -70,5 +70,54 @@
             <field name="notes">Es teh manisnya sedikit es batu saja</field>
             <field name="state">pending</field>
         </record>
+
+        <!-- Detail Item Dummy untuk Pesanan Online F-04 & F-05 -->
+        <record id="online_order_line_sample_1a" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_1"/>
+            <field name="name">Ayam Goreng Kremes</field>
+            <field name="qty">2</field>
+            <field name="price_unit">35000</field>
+            <field name="sauce_variant">Sambal Korek</field>
+            <field name="portion_note">Sambal dipisah</field>
+        </record>
+        <record id="online_order_line_sample_1b" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_1"/>
+            <field name="name">Es Teh Manis</field>
+            <field name="qty">2</field>
+            <field name="price_unit">7500</field>
+            <field name="portion_note">Es normal</field>
+        </record>
+
+        <record id="online_order_line_sample_2a" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_2"/>
+            <field name="name">Ayam Bakar Madu Spesial</field>
+            <field name="qty">2</field>
+            <field name="price_unit">42000</field>
+            <field name="sauce_variant">Saus Madu</field>
+            <field name="portion_note">Porsi sedang, tidak gosong</field>
+        </record>
+        <record id="online_order_line_sample_2b" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_2"/>
+            <field name="name">Jus Alpukat</field>
+            <field name="qty">2</field>
+            <field name="price_unit">18000</field>
+            <field name="portion_note">Sedikit gula</field>
+        </record>
+
+        <record id="online_order_line_sample_3a" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_3"/>
+            <field name="name">Ayam Geprek Sambal Korek</field>
+            <field name="qty">1</field>
+            <field name="price_unit">32000</field>
+            <field name="sauce_variant">Sambal Korek Level 3</field>
+            <field name="portion_note">Nasi dipisah</field>
+        </record>
+        <record id="online_order_line_sample_3b" model="online.order.line">
+            <field name="order_id" ref="online_order_sample_3"/>
+            <field name="name">Es Teh Manis</field>
+            <field name="qty">2</field>
+            <field name="price_unit">11000</field>
+            <field name="portion_note">Sedikit es batu</field>
+        </record>
     </data>
 </odoo>
