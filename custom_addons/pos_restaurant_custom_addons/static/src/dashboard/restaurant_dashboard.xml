@@ -21,6 +21,15 @@
                 </small>
             </div>
             <div t-if="state.activeTab === 'reconciliation'" class="tab-reconciliation">
+                <div t-if="!access.can_access_reconciliation" class="card p-5 text-center bg-white border rounded-3 shadow-sm">
+                    <i class="fa fa-lock text-danger mb-3" style="font-size: 56px;"></i>
+                    <h4 class="fw-bold text-dark">Akses Dibatasi</h4>
+                    <p class="text-muted w-75 mx-auto">
+                        Anda sedang masuk sebagai <strong t-esc="access.role_label || 'Pengguna'"/> (<code t-esc="access.login || '-'"/>).
+                        Halaman <strong>Rekonsiliasi Harian</strong> khusus untuk peran <strong>Finance</strong>.
+                    </p>
+                </div>
+                <t t-else="">
                 <div class="card p-3 mb-4 bg-white border rounded-3 shadow-sm">
                     <div class="row g-3 align-items-end">
                         <div class="col-md-5">
@@ -211,29 +220,42 @@
                         </div>
                     </div>
                 </div>
+                </t>
             </div>
             <div t-if="state.activeTab === 'sales_reports'" class="tab-sales-reports">
+                <div t-if="!access.allowed_sales_reports.length" class="card p-5 text-center bg-white border rounded-3 shadow-sm">
+                    <i class="fa fa-lock text-danger mb-3" style="font-size: 56px;"></i>
+                    <h4 class="fw-bold text-dark">Akses Dibatasi</h4>
+                    <p class="text-muted w-75 mx-auto">
+                        Anda sedang masuk sebagai <strong t-esc="access.role_label || 'Pengguna'"/> (<code t-esc="access.login || '-'"/>).
+                        Halaman <strong>Laporan Penjualan</strong> khusus untuk peran <strong>Purchasing</strong>, <strong>Marketing Manager</strong>, atau <strong>General Manager</strong>.
+                    </p>
+                </div>
+                <t t-else="">
                 <div class="card p-3 mb-4 bg-white border rounded-3 shadow-sm">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                         <div>
-                            <span class="fw-bold small text-muted text-uppercase d-block">PILIH KATEGORI LAPORAN:</span>
+                            <span class="fw-bold small text-muted text-uppercase d-block">KATEGORI LAPORAN SESUAI PERAN (<t t-esc="access.role_label"/>):</span>
                             <div class="btn-group mt-2" role="group">
-                                <button type="button"
+                                <button t-if="canViewSalesReport('purchasing')"
+                                        type="button"
                                         class="btn fw-semibold"
                                         t-att-class="state.activeRole === 'purchasing' ? 'btn-dark' : 'btn-outline-dark'"
-                                        t-on-click="() => this.state.activeRole = 'purchasing'">
+                                        t-on-click="() => this.selectSalesReport('purchasing')">
                                     <i class="fa fa-archive me-1"></i> Logistik Bahan Baku &amp; Porsi Ayam
                                 </button>
-                                <button type="button"
+                                <button t-if="canViewSalesReport('marketing')"
+                                        type="button"
                                         class="btn fw-semibold"
                                         t-att-class="state.activeRole === 'marketing' ? 'btn-dark' : 'btn-outline-dark'"
-                                        t-on-click="() => this.state.activeRole = 'marketing'">
+                                        t-on-click="() => this.selectSalesReport('marketing')">
                                     <i class="fa fa-bullhorn me-1"></i> Saluran Penjualan &amp; Tren Menu
                                 </button>
-                                <button type="button"
+                                <button t-if="canViewSalesReport('gm')"
+                                        type="button"
                                         class="btn fw-semibold"
                                         t-att-class="state.activeRole === 'gm' ? 'btn-dark' : 'btn-outline-dark'"
-                                        t-on-click="() => this.state.activeRole = 'gm'">
+                                        t-on-click="() => this.selectSalesReport('gm')">
                                     <i class="fa fa-building-o me-1"></i> Konsolidasi Seluruh Cabang
                                 </button>
                             </div>
@@ -465,6 +487,7 @@
                         </div>
                     </div>
                 </div>
+                </t>
             </div>
         </div>
     </t>

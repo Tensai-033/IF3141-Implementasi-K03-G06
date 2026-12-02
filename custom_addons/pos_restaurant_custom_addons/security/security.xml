@@ -1,30 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Kategori Hak Akses Modul Restoran & Pesanan Online -->
+    <!-- Kategori Hak Akses Modul Restoran & Pesanan Online (Sesuai Milestone 4) -->
     <record id="module_category_pos_restaurant_custom" model="ir.module.category">
         <field name="name">Integrasi Pesanan Online &amp; Restoran</field>
         <field name="sequence">50</field>
     </record>
 
-    <!-- Level 1: Petugas / Kasir Cabang (POS, Pesanan Online, Input Petty Cash) -->
+    <!-- 1. Kru Dapur (Kasir): POS Gerai, Pembayaran Non-Tunai, Pesanan Online, Kitchen Ticket, Penutupan Kasir -->
     <record id="group_online_order_user" model="res.groups">
-        <field name="name">Petugas / Kasir</field>
+        <field name="name">Kru Dapur (Kasir)</field>
+        <field name="category_id" ref="module_category_pos_restaurant_custom"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('point_of_sale.group_pos_user'))]"/>
+    </record>
+
+    <!-- 2. Kepala Toko: POS, Petty Cash, Penutupan Kasir, Laporan Harian Cabang -->
+    <record id="group_restaurant_kepala_toko" model="res.groups">
+        <field name="name">Kepala Toko</field>
+        <field name="category_id" ref="module_category_pos_restaurant_custom"/>
+        <field name="implied_ids" eval="[(4, ref('group_online_order_user')), (4, ref('point_of_sale.group_pos_manager'))]"/>
+    </record>
+
+    <!-- 3. Finance: Rekonsiliasi Harian, Laporan Harian Cabang, Konfigurasi Kategori Petty Cash & Batas Toleransi -->
+    <record id="group_restaurant_finance" model="res.groups">
+        <field name="name">Finance</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
-    <!-- Level 2: Finance & Rekonsiliasi (Rekonsiliasi Harian, Kategori Kas Kecil, Batas Toleransi) -->
-    <record id="group_restaurant_finance" model="res.groups">
-        <field name="name">Finance &amp; Rekonsiliasi</field>
+    <!-- 4. General Manager: Laporan Penjualan (GM Konsolidasi), Konfigurasi Kategori Petty Cash & Batas Toleransi -->
+    <record id="group_restaurant_gm" model="res.groups">
+        <field name="name">General Manager</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('group_online_order_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 
-    <!-- Level 3: Manager Restoran / General Manager (Akses Penuh & Konfigurasi) -->
-    <record id="group_online_order_manager" model="res.groups">
-        <field name="name">Manager Restoran</field>
+    <!-- 5. Purchasing: Laporan Penjualan (Purchasing / Logistik Bahan Baku) -->
+    <record id="group_restaurant_purchasing" model="res.groups">
+        <field name="name">Purchasing</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('group_restaurant_finance'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- 6. Marketing Manager: Laporan Penjualan (Marketing / Saluran & Tren Menu) -->
+    <record id="group_restaurant_marketing" model="res.groups">
+        <field name="name">Marketing Manager</field>
+        <field name="category_id" ref="module_category_pos_restaurant_custom"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <!-- 7. Admin Sistem Restoran: Konfigurasi Menu & Harga, Manajemen Pengguna & Hak Akses, Audit Log -->
+    <record id="group_online_order_manager" model="res.groups">
+        <field name="name">Admin Sistem Restoran</field>
+        <field name="category_id" ref="module_category_pos_restaurant_custom"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('point_of_sale.group_pos_manager'))]"/>
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
     </record>
 </odoo>

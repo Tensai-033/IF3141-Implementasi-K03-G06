@@ -1,9 +1,13 @@
 /** @odoo-module **/
 
 import { registry } from "@web/core/registry";
-import { Component, useState, onWillUpdateProps } from "@odoo/owl";
+import { Component, onWillStart, useState, onWillUpdateProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { formatRupiah } from "@pos_restaurant_custom_addons/shared/format";
+import {
+    accessStore,
+    ensureAccessProfileLoaded,
+} from "@pos_restaurant_custom_addons/shared/access_store";
 import { configurationStore } from "@pos_restaurant_custom_addons/dashboard/configuration/configuration_service";
 
 /**
@@ -16,6 +20,8 @@ export class RestaurantManagementDashboard extends Component {
 
     setup() {
         this.notification = useService("notification");
+        this.orm = useService("orm");
+        this.access = useState(accessStore);
 
         const getTabFromProps = (props) => {
             if (this.constructor.defaultTab) {
@@ -50,7 +56,13 @@ export class RestaurantManagementDashboard extends Component {
             salesBranch: "branch_dago",
             salesDate: new Date().toISOString().split("T")[0],
             marketingPeriod: "today",
-            activeRole: "purchasing",
+            activeRole: "",
+        });
+
+        onWillStart(async () => {
+            const profile = await ensureAccessProfileLoaded(this.orm);
+            const allowedReports = profile.allowed_sales_reports || [];
+            this.state.activeRole = allowedReports[0] || "";
         });
 
         onWillUpdateProps((nextProps) => {
@@ -59,6 +71,16 @@ export class RestaurantManagementDashboard extends Component {
                 this.state.activeTab = nextTab;
             }
         });
+    }
+
+    canViewSalesReport(reportKey) {
+        return (this.access.allowed_sales_reports || []).includes(reportKey);
+    }
+
+    selectSalesReport(reportKey) {
+        if (this.canViewSalesReport(reportKey)) {
+            this.state.activeRole = reportKey;
+        }
     }
 
     formatRupiah(amount) {

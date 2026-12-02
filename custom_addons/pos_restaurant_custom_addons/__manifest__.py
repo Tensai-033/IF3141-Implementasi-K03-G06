@@ -21,6 +21,7 @@
         "views/petty_cash_views.xml",
         "views/menus.xml",
         "data/seed_data.xml",
+        "data/seed_users.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [

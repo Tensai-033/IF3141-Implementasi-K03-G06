@@ -4,7 +4,9 @@
     <t t-name="pos_restaurant_custom_addons.Navbar" t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('status-buttons')]" position="inside">
             
-            <div class="oe_status cursor-pointer d-flex align-items-center px-3 py-1 me-2 btn btn-outline-success border rounded-pill my-auto"
+            <!-- UC-06 Petty Cash: Khusus Kepala Toko / Admin -->
+            <div t-if="restaurantAccess.can_access_petty_cash"
+                 class="oe_status cursor-pointer d-flex align-items-center px-3 py-1 me-2 btn btn-outline-success border rounded-pill my-auto"
                  t-on-click="onPettyCashClick"
                  title="Petty Cash"
                  style="height: 38px;">
@@ -12,7 +14,9 @@
                 <span class="d-none d-md-inline fw-semibold text-dark">Petty Cash</span>
             </div>
 
-            <div class="oe_status cursor-pointer d-flex align-items-center px-3 py-1 me-2 btn btn-outline-dark border rounded-pill my-auto"
+            <!-- UC-08 Laporan Harian Cabang: Khusus Kepala Toko / Finance -->
+            <div t-if="restaurantAccess.can_access_daily_report"
+                 class="oe_status cursor-pointer d-flex align-items-center px-3 py-1 me-2 btn btn-outline-dark border rounded-pill my-auto"
                  t-on-click="onDailyReportClick"
                  title="Pilih &amp; Tampilkan Laporan Harian Berdasarkan Sesi POS"
                  style="height: 38px;">
@@ -20,7 +24,8 @@
                 <span class="d-none d-md-inline fw-semibold text-dark">Laporan Sesi</span>
             </div>
 
-            <OnlineOrdersButton />
+            <!-- UC-04 Pesanan Online: Kru Dapur (Kasir) & Kepala Toko -->
+            <OnlineOrdersButton t-if="restaurantAccess.can_access_online_orders"/>
         </xpath>
     </t>
 

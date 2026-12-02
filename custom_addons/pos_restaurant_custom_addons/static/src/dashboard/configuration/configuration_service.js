@@ -31,12 +31,13 @@ export const configurationStore = reactive({
     ],
 
     usersList: [
-        { id: 1, name: "Administrator", login: "admin", role: "Admin Sistem & Kepala Toko", branch: "Semua Cabang", status: "Aktif" },
-        { id: 2, name: "Budi Santoso", login: "budi_dago", role: "Kasir Cabang", branch: "Cabang Dago", status: "Aktif" },
-        { id: 3, name: "Siti Rahma", login: "siti_finance", role: "Finance & Rekonsiliasi", branch: "Kantor Pusat", status: "Aktif" },
-        { id: 4, name: "Hendra Wijaya", login: "hendra_purchasing", role: "Purchasing & Logistik", branch: "Gudang Pusat", status: "Aktif" },
-        { id: 5, name: "Diana Putri", login: "diana_marketing", role: "Marketing Manager", branch: "Kantor Pusat", status: "Aktif" },
-        { id: 6, name: "Irwan Gunawan", login: "irwan_gm", role: "General Manager", branch: "Semua Cabang", status: "Aktif" },
+        { id: 1, name: "Kru Dapur (Kasir)", login: "kasir", role: "Kru Dapur (Kasir)", branch: "Cabang Dago", status: "Aktif" },
+        { id: 2, name: "Kepala Toko", login: "kepala_toko", role: "Kepala Toko", branch: "Cabang Dago", status: "Aktif" },
+        { id: 3, name: "Finance", login: "finance", role: "Finance & Rekonsiliasi", branch: "Kantor Pusat", status: "Aktif" },
+        { id: 4, name: "General Manager", login: "gm", role: "General Manager", branch: "Semua Cabang", status: "Aktif" },
+        { id: 5, name: "Purchasing", login: "purchasing", role: "Purchasing & Logistik", branch: "Gudang Pusat", status: "Aktif" },
+        { id: 6, name: "Marketing Manager", login: "marketing", role: "Marketing Manager", branch: "Kantor Pusat", status: "Aktif" },
+        { id: 7, name: "Admin Sistem Restoran", login: "admin_pos", role: "Admin Sistem", branch: "Semua Cabang", status: "Aktif" },
     ],
 
     pettyCategories: DEFAULT_PETTY_CASH_CATEGORIES.map((c) => c.label),
@@ -85,17 +86,18 @@ export const configurationStore = reactive({
         return CONFIG_SECTION_REQUIRED_ROLE[section] || "Administrator";
     },
 
-    resolveAuditActor(role) {
-        if (role === "admin") return "admin";
-        if (role === "finance") return "siti_finance";
-        return "irwan_gm";
+    resolveAuditActor(role, actorLogin = "") {
+        if (actorLogin) return actorLogin;
+        if (role === "admin") return "admin_pos";
+        if (role === "finance") return "finance";
+        return "gm";
     },
 
-    addAuditLog({ role, section, description, branch = "Semua Cabang" }) {
+    addAuditLog({ role, actorLogin = "", section, description, branch = "Semua Cabang" }) {
         const now = getCurrentTimestampWib();
         this.auditLogs.unshift({
             timestamp: now.full,
-            user: this.resolveAuditActor(role),
+            user: this.resolveAuditActor(role, actorLogin),
             section,
             branch,
             description,

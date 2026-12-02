@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    
+    <!-- Menu Root: Tampil bagi seluruh 7 peran internal restoran -->
     <menuitem id="menu_restaurant_custom_root"
               name="Restoran &amp; Online"
-              groups="pos_restaurant_custom_addons.group_online_order_user"
+              groups="pos_restaurant_custom_addons.group_online_order_user,pos_restaurant_custom_addons.group_restaurant_kepala_toko,pos_restaurant_custom_addons.group_restaurant_finance,pos_restaurant_custom_addons.group_restaurant_gm,pos_restaurant_custom_addons.group_restaurant_purchasing,pos_restaurant_custom_addons.group_restaurant_marketing,pos_restaurant_custom_addons.group_online_order_manager"
               sequence="20"/>
 
+    <!-- UC-09 Rekonsiliasi Harian: Khusus Finance -->
     <menuitem id="menu_restaurant_reconciliation"
               name="Rekonsiliasi Harian"
               parent="menu_restaurant_custom_root"
@@ -13,29 +14,35 @@
               groups="pos_restaurant_custom_addons.group_restaurant_finance"
               sequence="5"/>
 
-    <menuitem id="menu_restaurant_sales_reports" 
-              name="Laporan Penjualan" 
-              parent="menu_restaurant_custom_root" 
-              action="action_restaurant_sales_reports" 
+    <!-- UC-10 Laporan Penjualan: Khusus Purchasing, Marketing Manager, dan General Manager -->
+    <menuitem id="menu_restaurant_sales_reports"
+              name="Laporan Penjualan"
+              parent="menu_restaurant_custom_root"
+              action="action_restaurant_sales_reports"
+              groups="pos_restaurant_custom_addons.group_restaurant_purchasing,pos_restaurant_custom_addons.group_restaurant_marketing,pos_restaurant_custom_addons.group_restaurant_gm"
               sequence="10"/>
 
-    <menuitem id="menu_online_order_list" 
-              name="Pesanan Online" 
-              parent="menu_restaurant_custom_root" 
-              action="action_online_order" 
+    <!-- UC-04 Pesanan Online: Kru Dapur (Kasir), Kepala Toko, Finance (baca), dan Admin -->
+    <menuitem id="menu_online_order_list"
+              name="Pesanan Online"
+              parent="menu_restaurant_custom_root"
+              action="action_online_order"
+              groups="pos_restaurant_custom_addons.group_online_order_user,pos_restaurant_custom_addons.group_restaurant_kepala_toko,pos_restaurant_custom_addons.group_restaurant_finance,pos_restaurant_custom_addons.group_online_order_manager"
               sequence="15"/>
 
-    <menuitem id="menu_petty_cash_list" 
-              name="Petty Cash" 
-              parent="menu_restaurant_custom_root" 
-              action="action_restaurant_petty_cash" 
+    <!-- UC-06 Petty Cash: Kepala Toko, Finance (baca), dan Admin -->
+    <menuitem id="menu_petty_cash_list"
+              name="Petty Cash"
+              parent="menu_restaurant_custom_root"
+              action="action_restaurant_petty_cash"
+              groups="pos_restaurant_custom_addons.group_restaurant_kepala_toko,pos_restaurant_custom_addons.group_restaurant_finance,pos_restaurant_custom_addons.group_online_order_manager"
               sequence="20"/>
 
+    <!-- UC-11 Konfigurasi & Hak Akses: Khusus Admin, Finance, dan General Manager -->
     <menuitem id="menu_restaurant_configuration"
               name="Konfigurasi &amp; Hak Akses"
               parent="menu_restaurant_custom_root"
               action="action_restaurant_configuration"
-              groups="pos_restaurant_custom_addons.group_restaurant_finance"
+              groups="pos_restaurant_custom_addons.group_restaurant_finance,pos_restaurant_custom_addons.group_restaurant_gm,pos_restaurant_custom_addons.group_online_order_manager"
               sequence="25"/>
-
 </odoo>
