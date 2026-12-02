@@ -3,9 +3,13 @@
 import { registry } from "@web/core/registry";
 import { Component, useState, onWillUpdateProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { formatRupiah } from "@pos_restaurant_custom_addons/shared/format";
+import { configurationStore } from "@pos_restaurant_custom_addons/dashboard/configuration/configuration_service";
 
 /**
- * Komponen Dashboard Manajemen, Rekonsiliasi, dan Konfigurasi Restoran
+ * Komponen Dashboard Manajemen (Rekonsiliasi Harian & Laporan Penjualan).
+ * Catatan: Modul Konfigurasi & Hak Akses telah dipisah ke
+ * `dashboard/configuration/configuration_dashboard.js`.
  */
 export class RestaurantManagementDashboard extends Component {
     static template = "pos_restaurant_custom_addons.RestaurantDashboard";
@@ -19,25 +23,19 @@ export class RestaurantManagementDashboard extends Component {
             }
             const tag = props?.action?.tag;
             if (tag === "restaurant_sales_reports_dashboard") return "sales_reports";
-            if (tag === "restaurant_configuration_dashboard") return "configuration";
             if (tag === "restaurant_reconciliation_dashboard") return "reconciliation";
 
             const ctx = props?.action?.context;
             if (ctx && typeof ctx === "object" && ctx.default_tab) {
                 return ctx.default_tab;
             }
-            if (typeof ctx === "string") {
-                if (ctx.includes("sales_reports")) return "sales_reports";
-                if (ctx.includes("configuration")) return "configuration";
+            if (typeof ctx === "string" && ctx.includes("sales_reports")) {
+                return "sales_reports";
             }
             return props?.action?.params?.default_tab || "reconciliation";
         };
 
         const initialTab = getTabFromProps(this.props);
-
-        const now = new Date();
-        const timeNow = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
-        const dateNow = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
         this.state = useState({
             activeTab: initialTab,
@@ -45,7 +43,7 @@ export class RestaurantManagementDashboard extends Component {
             // Filter Rekonsiliasi Harian
             reconBranch: "branch_dago",
             reconDate: new Date().toISOString().split("T")[0],
-            toleranceLimit: 50000,
+            toleranceLimit: configurationStore.toleranceLimit,
             isReconVerified: false,
 
             // Filter Laporan Penjualan
@@ -53,99 +51,6 @@ export class RestaurantManagementDashboard extends Component {
             salesDate: new Date().toISOString().split("T")[0],
             marketingPeriod: "today",
             activeRole: "purchasing",
-
-            // ==========================================
-            // KONFIGURASI DAN HAK AKSES (Dashboard Administrasi POS Cloud)
-            // ==========================================
-            // Role Pengguna Saat Mengakses Pengaturan: 'admin', 'finance', 'gm'
-            configRole: "admin",
-            // Sub-seksi Konfigurasi yang Dipilih
-            configSection: "menu_prices", // 'users', 'branches', 'menu_prices', 'delivery_integrations', 'petty_categories', 'tolerance_limit', 'audit_log'
-
-            // Data Menu & Harga yang Dikelola
-            menuItems: [
-                { id: 1, name: "Ayam Bakar Madu Spesial", category: "Makanan", price: 42000, branches: "Semua Cabang", status: "Aktif" },
-                { id: 2, name: "Ayam Goreng Kremes", category: "Makanan", price: 35000, branches: "Semua Cabang", status: "Aktif" },
-                { id: 3, name: "Ayam Geprek Sambal Korek", category: "Makanan", price: 32000, branches: "Semua Cabang", status: "Aktif" },
-                { id: 4, name: "Nasi Goreng Seafood", category: "Makanan", price: 38000, branches: "Cabang Dago & Riau", status: "Aktif" },
-                { id: 5, name: "Ice Tea Resto", category: "Minuman", price: 10000, branches: "Semua Cabang", status: "Aktif" },
-                { id: 6, name: "Kopi Susu Gula Aren", category: "Minuman", price: 18000, branches: "Semua Cabang", status: "Aktif" },
-            ],
-            newMenuName: "",
-            newMenuPrice: "",
-            newMenuCategory: "Makanan",
-            newMenuBranches: "Semua Cabang",
-
-            // Data Akun Pengguna & Hak Akses
-            usersList: [
-                { id: 1, name: "Administrator", login: "admin", role: "Admin Sistem & Kepala Toko", branch: "Semua Cabang", status: "Aktif" },
-                { id: 2, name: "Budi Santoso", login: "budi_dago", role: "Kasir Cabang", branch: "Cabang Dago", status: "Aktif" },
-                { id: 3, name: "Siti Rahma", login: "siti_finance", role: "Finance & Rekonsiliasi", branch: "Kantor Pusat", status: "Aktif" },
-                { id: 4, name: "Hendra Wijaya", login: "hendra_purchasing", role: "Purchasing & Logistik", branch: "Gudang Pusat", status: "Aktif" },
-                { id: 5, name: "Diana Putri", login: "diana_marketing", role: "Marketing Manager", branch: "Kantor Pusat", status: "Aktif" },
-                { id: 6, name: "Irwan Gunawan", login: "irwan_gm", role: "General Manager", branch: "Semua Cabang", status: "Aktif" },
-            ],
-            newUserName: "",
-            newUserLogin: "",
-            newUserRole: "Kasir Cabang",
-            newUserBranch: "Cabang Dago",
-
-            // Kategori Petty Cash (Wewenang Finance / GM)
-            pettyCategories: [
-                "Bahan Baku & Dapur Darurat (Bumbu, Es Batu, Sayur)",
-                "Gas LPG & Listrik Operasional",
-                "Kebersihan & Sanitasi Toko (Sabun, Plastik Sampah)",
-                "Konsumsi Karyawan & Air Galon",
-                "Perlengkapan Toko / Kasir (Kertas Struk, ATK, Baterai)",
-                "Perbaikan & Servis Alat Restoran",
-                "Transportasi & Kurir Pengambilan Bahan",
-                "Keperluan Mendesak Lain-lain",
-            ],
-            newCategoryName: "",
-
-            // Batas Toleransi Selisih (Wewenang Finance / GM)
-            configuredTolerance: 50000,
-            tempToleranceInput: 50000,
-
-            // Audit Log Perubahan (Tersimpan Permanen)
-            auditLogs: [
-                {
-                    timestamp: `${dateNow}, ${timeNow}`,
-                    user: "admin",
-                    section: "Menu & Harga",
-                    branch: "Semua Cabang",
-                    description: "Penyesuaian harga Ayam Bakar Madu Spesial menjadi Rp 42.000",
-                    status: "Diterapkan Aktif",
-                },
-                {
-                    timestamp: "08 Nov 2026, 13:15 WIB",
-                    user: "siti_finance",
-                    section: "Batas Toleransi Selisih",
-                    branch: "Semua Cabang",
-                    description: "Konfigurasi batas toleransi selisih rekonsiliasi diset ke Rp 50.000",
-                    status: "Aktif",
-                },
-                {
-                    timestamp: "07 Nov 2026, 17:30 WIB",
-                    user: "admin",
-                    section: "Akun & Hak Akses",
-                    branch: "Cabang Dago",
-                    description: "Pemberian hak akses Kasir Cabang untuk Budi Santoso",
-                    status: "Aktif",
-                },
-                {
-                    timestamp: "07 Nov 2026, 11:20 WIB",
-                    user: "irwan_gm",
-                    section: "Kategori Kas Kecil",
-                    branch: "Semua Cabang",
-                    description: "Penambahan kategori operasional Gas LPG & Listrik",
-                    status: "Aktif",
-                },
-            ],
-
-            // Pesan Error Validasi Form
-            configErrorMessage: "",
-            configSuccessMessage: "",
         });
 
         onWillUpdateProps((nextProps) => {
@@ -157,144 +62,7 @@ export class RestaurantManagementDashboard extends Component {
     }
 
     formatRupiah(amount) {
-        if (!amount && amount !== 0) return "Rp 0";
-        return "Rp " + Math.round(amount).toLocaleString("id-ID");
-    }
-
-    // ==========================================
-    // METODE VALIDASI & SIMPAN KONFIGURASI
-    // ==========================================
-    
-    // Periksa apakah peran pengguna berwenang pada konfigurasi yang dipilih
-    isRoleAuthorized(section) {
-        const role = this.state.configRole;
-        if (role === "admin") {
-            return ["menu_prices", "users", "audit_log"].includes(section);
-        } else if (role === "finance" || role === "gm") {
-            return ["petty_categories", "tolerance_limit", "audit_log"].includes(section);
-        }
-        return false;
-    }
-
-    selectConfigSection(section) {
-        this.state.configSection = section;
-        this.state.configErrorMessage = "";
-        this.state.configSuccessMessage = "";
-    }
-
-    // Tambah Log Audit Baru
-    recordAuditLog(sectionName, desc, branch = "Semua Cabang") {
-        const now = new Date();
-        const timeString = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
-        const dateString = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-        this.state.auditLogs.unshift({
-            timestamp: `${dateString}, ${timeString}`,
-            user: this.state.configRole === "admin" ? "admin" : (this.state.configRole === "finance" ? "siti_finance" : "irwan_gm"),
-            section: sectionName,
-            branch: branch,
-            description: desc,
-            status: "Diterapkan Aktif",
-        });
-    }
-
-    // 1. Simpan Menu & Harga Baru (Admin)
-    saveNewMenuItem() {
-        this.state.configErrorMessage = "";
-        this.state.configSuccessMessage = "";
-
-        // Validasi input
-        if (!this.state.newMenuName.trim()) {
-            this.state.configErrorMessage = "Nama menu tidak boleh kosong!";
-            return;
-        }
-        const priceNum = parseFloat(this.state.newMenuPrice);
-        if (!priceNum || priceNum <= 0) {
-            this.state.configErrorMessage = "Harga menu harus lebih besar dari Rp 0!";
-            return;
-        }
-
-        const newItem = {
-            id: this.state.menuItems.length + 1,
-            name: this.state.newMenuName.trim(),
-            category: this.state.newMenuCategory,
-            price: priceNum,
-            branches: this.state.newMenuBranches,
-            status: "Aktif",
-        };
-
-        this.state.menuItems.push(newItem);
-        this.recordAuditLog("Menu & Harga", `Penambahan menu baru "${newItem.name}" seharga ${this.formatRupiah(priceNum)}`, newItem.branches);
-        
-        this.state.newMenuName = "";
-        this.state.newMenuPrice = "";
-        this.state.configSuccessMessage = `Menu "${newItem.name}" berhasil disimpan dan langsung aktif di ${newItem.branches}.`;
-        this.notification.add(this.state.configSuccessMessage, { type: "success" });
-    }
-
-    // 3. Simpan Akun Pengguna Baru (Admin)
-    saveNewUser() {
-        this.state.configErrorMessage = "";
-        this.state.configSuccessMessage = "";
-
-        if (!this.state.newUserName.trim() || !this.state.newUserLogin.trim()) {
-            this.state.configErrorMessage = "Nama dan ID login pengguna wajib diisi!";
-            return;
-        }
-
-        const newUser = {
-            id: this.state.usersList.length + 1,
-            name: this.state.newUserName.trim(),
-            login: this.state.newUserLogin.trim().toLowerCase(),
-            role: this.state.newUserRole,
-            branch: this.state.newUserBranch,
-            status: "Aktif",
-        };
-
-        this.state.usersList.push(newUser);
-        this.recordAuditLog("Akun Pengguna", `Pembuatan akun pengguna baru "${newUser.name}" (Peran: ${newUser.role})`, newUser.branch);
-
-        this.state.newUserName = "";
-        this.state.newUserLogin = "";
-        this.state.configSuccessMessage = `Pengguna "${newUser.name}" berhasil dibuat dan hak akses aktif.`;
-        this.notification.add(this.state.configSuccessMessage, { type: "success" });
-    }
-
-    // 4. Simpan Kategori Kas Kecil Baru (Finance / GM)
-    saveNewPettyCategory() {
-        this.state.configErrorMessage = "";
-        this.state.configSuccessMessage = "";
-
-        if (!this.state.newCategoryName.trim()) {
-            this.state.configErrorMessage = "Nama kategori kas kecil tidak boleh kosong!";
-            return;
-        }
-
-        const catName = this.state.newCategoryName.trim();
-        this.state.pettyCategories.push(catName);
-        this.recordAuditLog("Kategori Kas Kecil", `Penambahan kategori pengeluaran kas kecil "${catName}"`);
-
-        this.state.newCategoryName = "";
-        this.state.configSuccessMessage = `Kategori "${catName}" berhasil disimpan dan aktif di seluruh tablet POS cabang.`;
-        this.notification.add(this.state.configSuccessMessage, { type: "success" });
-    }
-
-    // 5. Simpan Batas Toleransi Selisih (Finance / GM)
-    saveToleranceConfig() {
-        this.state.configErrorMessage = "";
-        this.state.configSuccessMessage = "";
-
-        const tolNum = parseFloat(this.state.tempToleranceInput);
-        if (isNaN(tolNum) || tolNum < 0) {
-            this.state.configErrorMessage = "Batas toleransi harus berupa angka positif!";
-            return;
-        }
-
-        this.state.configuredTolerance = tolNum;
-        this.state.toleranceLimit = tolNum; // sinkronkan dengan rekonsiliasi
-        this.recordAuditLog("Batas Toleransi", `Pembaruan batas toleransi selisih rekonsiliasi menjadi ${this.formatRupiah(tolNum)}`);
-
-        this.state.configSuccessMessage = `Batas toleransi selisih berhasil diperbarui menjadi ${this.formatRupiah(tolNum)}.`;
-        this.notification.add(this.state.configSuccessMessage, { type: "success" });
+        return formatRupiah(amount);
     }
 
     // ==========================================
@@ -542,11 +310,6 @@ export class RestaurantSalesReportsDashboard extends RestaurantManagementDashboa
     static defaultTab = "sales_reports";
 }
 
-export class RestaurantConfigurationDashboard extends RestaurantManagementDashboard {
-    static defaultTab = "configuration";
-}
-
 registry.category("actions").add("restaurant_management_dashboard", RestaurantManagementDashboard);
 registry.category("actions").add("restaurant_reconciliation_dashboard", RestaurantReconciliationDashboard);
 registry.category("actions").add("restaurant_sales_reports_dashboard", RestaurantSalesReportsDashboard);
-registry.category("actions").add("restaurant_configuration_dashboard", RestaurantConfigurationDashboard);

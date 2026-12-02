@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     
-    <menuitem id="menu_restaurant_custom_root" 
-              name="Restoran &amp; Online" 
+    <menuitem id="menu_restaurant_custom_root"
+              name="Restoran &amp; Online"
+              groups="pos_restaurant_custom_addons.group_online_order_user"
               sequence="20"/>
 
-    <menuitem id="menu_restaurant_reconciliation" 
-              name="Rekonsiliasi Harian" 
-              parent="menu_restaurant_custom_root" 
-              action="action_restaurant_reconciliation" 
+    <menuitem id="menu_restaurant_reconciliation"
+              name="Rekonsiliasi Harian"
+              parent="menu_restaurant_custom_root"
+              action="action_restaurant_reconciliation"
+              groups="pos_restaurant_custom_addons.group_restaurant_finance"
               sequence="5"/>
 
     <menuitem id="menu_restaurant_sales_reports" 
@@ -29,10 +31,11 @@
               action="action_restaurant_petty_cash" 
               sequence="20"/>
 
-    <menuitem id="menu_restaurant_configuration" 
-              name="Konfigurasi &amp; Hak Akses" 
-              parent="menu_restaurant_custom_root" 
-              action="action_restaurant_configuration" 
+    <menuitem id="menu_restaurant_configuration"
+              name="Konfigurasi &amp; Hak Akses"
+              parent="menu_restaurant_custom_root"
+              action="action_restaurant_configuration"
+              groups="pos_restaurant_custom_addons.group_restaurant_finance"
               sequence="25"/>
 
 </odoo>

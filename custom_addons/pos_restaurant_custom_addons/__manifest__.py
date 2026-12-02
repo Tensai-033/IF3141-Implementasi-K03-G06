@@ -24,9 +24,11 @@
     ],
     "assets": {
         "point_of_sale._assets_pos": [
+            "pos_restaurant_custom_addons/static/src/shared/**/*",
             "pos_restaurant_custom_addons/static/src/app/**/*",
         ],
         "web.assets_backend": [
+            "pos_restaurant_custom_addons/static/src/shared/**/*",
             "pos_restaurant_custom_addons/static/src/dashboard/**/*",
         ],
     },
