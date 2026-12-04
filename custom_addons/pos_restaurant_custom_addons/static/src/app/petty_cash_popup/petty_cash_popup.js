@@ -20,6 +20,7 @@ export class PettyCashPopup extends AbstractAwaitablePopup {
         super.setup();
         this.pos = usePos();
         this.store = pettyCashStore;
+        this.orm = useService("orm");
         this.notification = useService("pos_notification");
 
         // Daftar Kategori Keperluan
@@ -46,6 +47,23 @@ export class PettyCashPopup extends AbstractAwaitablePopup {
             successMessage: "",
             isSubmitting: false,
         });
+        this.loadRecords();
+    }
+
+    async loadRecords() {
+        try {
+            const sessionId = this.pos.pos_session?.id;
+            if (sessionId) {
+                const records = await this.orm.call(
+                    "restaurant.cash.closing",
+                    "get_session_petty_cash",
+                    [sessionId]
+                );
+                this.store.replaceRecords(records);
+            }
+        } catch (error) {
+            this.state.errorMessage = error?.data?.message || error?.message || "Riwayat petty cash tidak dapat dimuat.";
+        }
     }
 
     formatRupiah(amount) {
@@ -108,38 +126,53 @@ export class PettyCashPopup extends AbstractAwaitablePopup {
             return;
         }
 
+        if (!this.state.imageBase64) {
+            this.state.errorMessage = "Foto bukti struk/nota wajib diunggah!";
+            return;
+        }
+
         this.state.isSubmitting = true;
 
         const categoryObj = this.categories.find((c) => c.key === this.state.category);
         const categoryLabel = categoryObj ? categoryObj.label : this.state.category;
 
-        const cashier = this.pos.get_cashier();
-        const userId = cashier?.id || this.pos.user?.id || 1;
-        const cashierName = cashier?.name || "Administrator";
         const now = new Date();
         const timeNow = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
         const dateNow = now.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
 
-        // Simpan ke reactive mock store
-        this.store.addRecord({
-            amount: amountNum,
-            category: this.state.category,
-            category_label: categoryLabel,
-            notes: this.state.notes.trim(),
-            cashier_id: userId,
-            cashier: cashierName,
-            time: timeNow,
-            date: dateNow,
-            has_receipt: Boolean(this.state.imageBase64),
-            receipt_image: this.state.imagePreview,
-        });
+        try {
+            const sessionId = this.pos.pos_session?.id;
+            if (!sessionId) {
+                throw new Error("Sesi POS aktif tidak ditemukan.");
+            }
+            const record = await this.orm.call("restaurant.petty.cash", "create_from_pos", [{
+                session_id: sessionId,
+                amount: amountNum,
+                category: this.state.category,
+                notes: this.state.notes.trim(),
+                receipt_image: this.state.imageBase64,
+                receipt_filename: this.state.fileName,
+            }]);
 
-        this.notification.add(
-            `Pengeluaran kas kecil sebesar ${this.formatRupiah(amountNum)} berhasil dicatat.`,
-            4000
-        );
+            // Keep the local store in sync so the popup and the next report
+            // render immediately reflect the newly saved record.
+            this.store.addRecord({
+                ...record,
+                category_label: categoryLabel,
+                time: record.time || timeNow,
+                date: record.date || dateNow,
+                receipt_image: this.state.imagePreview,
+            });
 
-        this.state.isSubmitting = false;
-        this.confirm();
+            this.notification.add(
+                `Pengeluaran kas kecil sebesar ${this.formatRupiah(amountNum)} berhasil dicatat.`,
+                4000
+            );
+            this.state.isSubmitting = false;
+            this.confirm(record);
+        } catch (error) {
+            this.state.isSubmitting = false;
+            this.state.errorMessage = error?.data?.message || error?.message || "Pengeluaran gagal disimpan.";
+        }
     }
 }
