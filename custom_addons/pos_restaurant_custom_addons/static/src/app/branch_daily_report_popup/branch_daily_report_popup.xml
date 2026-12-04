@@ -38,7 +38,8 @@
                             <i class="fa fa-filter me-1 text-secondary"></i> Pilih Sesi:
                         </label>
                         <select class="form-select form-select-sm d-inline-block w-auto fw-semibold text-dark border-secondary shadow-none"
-                                t-model="state.selectedSessionId">
+                                t-model="state.selectedSessionId"
+                                t-on-change="onSessionChange">
                             <t t-foreach="state.sessions" t-as="sess" t-key="sess.id">
                                 <option t-att-value="sess.id">
                                     <t t-esc="sess.name"/> - <t t-esc="sess.label"/>
@@ -48,6 +49,18 @@
                         <button type="button" class="btn btn-sm btn-outline-dark fw-semibold d-none d-sm-inline-flex align-items-center" t-on-click="printReport" title="Cetak Laporan Sesi Ini">
                             <i class="fa fa-print me-1"></i> Cetak
                         </button>
+                    </div>
+
+                    <div t-if="state.loading" class="alert alert-info py-2 small">
+                        <i class="fa fa-spinner fa-spin me-1"></i> Memuat data laporan dari sesi POS...
+                    </div>
+                    <div t-if="state.errorMessage" class="alert alert-danger py-2 small">
+                        <i class="fa fa-exclamation-triangle me-1"></i> <t t-esc="state.errorMessage"/>
+                    </div>
+                    <div t-if="!state.loading" t-att-class="closingCompleted ? 'alert alert-success py-2 small' : 'alert alert-warning py-2 small'">
+                        <i t-att-class="closingCompleted ? 'fa fa-check-circle me-1' : 'fa fa-info-circle me-1'"></i>
+                        <t t-if="closingCompleted">Penutupan kasir selesai. Rincian petty cash final tersedia.</t>
+                        <t t-else="">Penutupan kasir belum selesai. Omzet berjalan ditampilkan, tetapi rincian petty cash final disembunyikan.</t>
                     </div>
 
                     <div class="mb-4">
@@ -126,7 +139,10 @@
 
                     <div class="mb-4">
                         <h4 class="fw-normal text-dark mb-2" style="font-size: 20px;">Petty Cash Expenses</h4>
-                        <table class="table table-sm m-0 align-middle odoo-report-table" style="font-size: 13px; border-collapse: collapse; width: 100%;">
+                        <div t-if="!pettyCashVisible" class="border rounded p-3 text-muted small">
+                            Rincian pengeluaran kas kecil akan muncul setelah penutupan kasir cabang selesai.
+                        </div>
+                        <table t-else="" class="table table-sm m-0 align-middle odoo-report-table" style="font-size: 13px; border-collapse: collapse; width: 100%;">
                             <thead>
                                 <tr style="border-top: 1px solid #000; border-bottom: 1px solid #000;">
                                     <th style="width: 15%; padding: 4px 8px; font-weight: 600;">Reference</th>
@@ -168,15 +184,13 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr style="border-bottom: 1px solid #e0e0e0;">
-                                    <td style="padding: 4px 8px;">Cash POS / Drawer</td>
-                                    <td class="text-end" style="padding: 4px 8px;">Rp 0</td>
-                                </tr>
-                                <tr style="border-bottom: 1px solid #e0e0e0;">
-                                    <td style="padding: 4px 8px;">Bank (EDC / Settlement Transfer)</td>
-                                    <td class="text-end" style="padding: 4px 8px;" t-esc="formatCurrency(totalSalesAmount)"/>
-                                </tr>
-                                <tr style="border-bottom: 1px solid #000;">
+                                <t t-foreach="paymentRows" t-as="payment" t-key="payment.name">
+                                    <tr style="border-bottom: 1px solid #e0e0e0;">
+                                        <td style="padding: 4px 8px;" t-esc="payment.name"/>
+                                        <td class="text-end" style="padding: 4px 8px;" t-esc="formatCurrency(payment.total)"/>
+                                    </tr>
+                                </t>
+                                <tr t-if="onlineOrdersList.length" style="border-bottom: 1px solid #000;">
                                     <td style="padding: 4px 8px;">Online Settlement (Sheepo, Grob, Gejok)</td>
                                     <td class="text-end" style="padding: 4px 8px;" t-esc="formatCurrency(totalOnlineOrdersAmount)"/>
                                 </tr>
@@ -186,7 +200,7 @@
 
                     <div class="mb-4" style="font-size: 13.5px;">
                         <h4 class="fw-normal text-dark mb-2" style="font-size: 20px;">Discounts:</h4>
-                        <div><strong>Number of discounts:</strong> <t t-esc="onlineOrdersList.length > 0 ? '2' : '0'"/></div>
+                        <div><strong>Number of discounts:</strong> <t t-esc="discountCount"/></div>
                         <div><strong>Amount of discounts:</strong> <t t-esc="formatCurrency(totalOnlineDiscounts)"/></div>
                     </div>
 
@@ -196,7 +210,7 @@
                         
                         <div><strong>Total Petty Cash Expenses:</strong> <t t-esc="formatCurrency(totalPettyCashExpenses)"/></div>
                         <div><strong>Net Session Revenue:</strong> <t t-esc="formatCurrency(netSessionRevenue)"/></div>
-                        <div class="mt-1"><strong>Number of transactions:</strong> <t t-esc="totalSalesQuantity + onlineOrdersList.length"/></div>
+                        <div class="mt-1"><strong>Number of transactions:</strong> <t t-esc="transactionCount"/></div>
                     </div>
 
                 </div>
