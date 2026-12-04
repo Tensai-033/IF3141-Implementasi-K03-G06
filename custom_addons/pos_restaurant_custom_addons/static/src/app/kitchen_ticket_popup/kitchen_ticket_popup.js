@@ -56,8 +56,9 @@ export class KitchenTicketPopup extends AbstractAwaitablePopup {
         if (this.onlineOrder) {
             return `Online - ${this.onlineOrder.platform_name}`;
         }
-        if (this.order?.table) {
-            return this.order.table.name || `Meja ${this.order.table.table_number || ""}`;
+        const table = this.order?.getTable?.();
+        if (table) {
+            return `Meja ${table.name}`;
         }
         return "Bungkus / Kasir";
     }
