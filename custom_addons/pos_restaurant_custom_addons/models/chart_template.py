@@ -11,4 +11,5 @@ class AccountChartTemplate(models.AbstractModel):
         if idr and company.currency_id != idr:
             idr.write({"active": True, "rounding": 1})
             company.write({"currency_id": idr.id})
+        self.env["pos.payment.method"].with_company(company)._setup_edc_methods()
         return result
