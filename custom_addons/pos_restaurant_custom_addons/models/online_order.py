@@ -430,6 +430,8 @@ class OnlineOrder(models.Model):
                 )
         return True
 
+    session_id = fields.Many2one("pos.session", string="Sesi POS", index=True, ondelete="set null")
+
     def action_accept(self):
         return self._transition_state("accepted")
 

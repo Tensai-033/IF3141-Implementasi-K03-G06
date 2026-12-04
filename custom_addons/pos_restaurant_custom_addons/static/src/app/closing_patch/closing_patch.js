@@ -10,6 +10,8 @@ import {
     accessStore,
     ensureAccessProfileLoaded,
 } from "@pos_restaurant_custom_addons/shared/access_store";
+import { ErrorPopup } from "@point_of_sale/app/errors/popups/error_popup";
+import { parseFloat } from "@web/views/fields/parsers";
 
 patch(ClosePosPopup.prototype, {
     setup() {
@@ -50,5 +52,56 @@ patch(ClosePosPopup.prototype, {
             return;
         }
         await this.popup.add(BranchDailyReportPopup);
+    },
+
+    async closeSession() {
+        const sessionId = this.pos.pos_session?.id;
+        const cashId = this.props.default_cash_details?.id;
+        const countedValue = cashId ? this.state.payments?.[cashId]?.counted : "0";
+        const countedCash = parseFloat(countedValue || "0");
+
+        if (!sessionId) {
+            await this.popup.add(ErrorPopup, {
+                title: "Penutupan Gagal",
+                body: "Sesi POS aktif tidak ditemukan.",
+            });
+            return;
+        }
+        if (!this.state.bankTransferBase64) {
+            await this.popup.add(ErrorPopup, {
+                title: "Bukti Setoran Diperlukan",
+                body: "Unggah foto atau dokumen bukti setoran/transfer sebelum menutup kasir.",
+            });
+            return;
+        }
+
+        try {
+            await this.orm.call("restaurant.cash.closing", "save_closing", [sessionId, {
+                counted_cash: Number.isFinite(countedCash) ? countedCash : 0,
+                deposit_proof: this.state.bankTransferBase64,
+                deposit_proof_filename: this.state.bankTransferFileName,
+                closing_note: this.state.notes || "",
+            }]);
+        } catch (error) {
+            await this.popup.add(ErrorPopup, {
+                title: "Penutupan Gagal",
+                body: error?.data?.message || error?.message || "Data penutupan tidak dapat disimpan.",
+            });
+            return;
+        }
+
+        // Odoo's standard close flow still performs order synchronisation,
+        // cash-control checks, and the actual session close.
+        await super.closeSession();
+        try {
+            await this.orm.call("restaurant.cash.closing", "complete_closing", [sessionId]);
+        } catch (error) {
+            // The POS session is already closed; surface the follow-up issue
+            // so the manager can complete the record from the backend menu.
+            await this.popup.add(ErrorPopup, {
+                title: "Status Penutupan Belum Lengkap",
+                body: error?.data?.message || error?.message || "Sesi tertutup, tetapi status laporan belum diperbarui.",
+            });
+        }
     },
 });

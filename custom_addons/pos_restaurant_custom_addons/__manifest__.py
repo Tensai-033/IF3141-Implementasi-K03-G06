@@ -19,6 +19,7 @@
         "views/dashboard_views.xml",
         "views/online_order_views.xml",
         "views/petty_cash_views.xml",
+        "views/cash_closing_views.xml",
         "views/menus.xml",
         "data/seed_data.xml",
         "data/seed_users.xml",
