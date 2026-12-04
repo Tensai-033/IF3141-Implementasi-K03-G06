@@ -17,3 +17,5 @@ access_restaurant_petty_cash_kepala_toko,restaurant.petty.cash.kepala_toko,model
 access_restaurant_petty_cash_finance,restaurant.petty.cash.finance,model_restaurant_petty_cash,group_restaurant_finance,1,0,0,0
 access_restaurant_petty_cash_gm,restaurant.petty.cash.gm,model_restaurant_petty_cash,group_restaurant_gm,1,0,0,0
 access_restaurant_petty_cash_manager,restaurant.petty.cash.manager,model_restaurant_petty_cash,group_online_order_manager,1,1,1,1
+access_restaurant_cash_closing_user,restaurant.cash.closing.user,model_restaurant_cash_closing,group_online_order_user,1,1,1,0
+access_restaurant_cash_closing_manager,restaurant.cash.closing.manager,model_restaurant_cash_closing,group_online_order_manager,1,1,1,1

@@ -38,7 +38,15 @@
               groups="pos_restaurant_custom_addons.group_restaurant_kepala_toko,pos_restaurant_custom_addons.group_restaurant_finance,pos_restaurant_custom_addons.group_online_order_manager"
               sequence="20"/>
 
-    <!-- UC-11 Konfigurasi & Hak Akses: Khusus Admin, Finance, dan General Manager -->
+    <!-- UC-07 Penutupan Kasir: Kepala Toko, Kasir, dan Admin -->
+    <menuitem id="menu_cash_closing_list"
+              name="Penutupan Kasir"
+              parent="menu_restaurant_custom_root"
+              action="action_restaurant_cash_closing"
+              groups="pos_restaurant_custom_addons.group_online_order_user,pos_restaurant_custom_addons.group_restaurant_kepala_toko,pos_restaurant_custom_addons.group_online_order_manager"
+              sequence="22"/>
+
+    <!-- UC-11 Konfigurasi &amp; Hak Akses: Khusus Admin, Finance, dan General Manager -->
     <menuitem id="menu_restaurant_configuration"
               name="Konfigurasi &amp; Hak Akses"
               parent="menu_restaurant_custom_root"
