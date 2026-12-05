@@ -192,7 +192,7 @@ class RestaurantDailyReconciliation(models.Model):
     @api.model
     def is_branch_closed(self, config_id, target_date=None):
         d = self._parse_date(target_date)
-        closing = self.env["restaurant.cash.closing"].search(
+        closing = self.env["restaurant.cash.closing"].sudo().search(
             [
                 ("config_id", "=", config_id),
                 ("date", "=", d),
@@ -205,7 +205,7 @@ class RestaurantDailyReconciliation(models.Model):
     @api.model
     def get_cash_sales(self, config_id, target_date=None):
         start_dt, end_dt = self._date_bounds(target_date)
-        payments = self.env["pos.payment"].search(
+        payments = self.env["pos.payment"].sudo().search(
             [
                 ("pos_order_id.config_id", "=", config_id),
                 ("pos_order_id.state", "in", ["paid", "done", "invoiced"]),
@@ -219,7 +219,7 @@ class RestaurantDailyReconciliation(models.Model):
     @api.model
     def get_non_cash_sales(self, config_id, target_date=None):
         start_dt, end_dt = self._date_bounds(target_date)
-        payments = self.env["pos.payment"].search(
+        payments = self.env["pos.payment"].sudo().search(
             [
                 ("pos_order_id.config_id", "=", config_id),
                 ("pos_order_id.state", "in", ["paid", "done", "invoiced"]),
@@ -230,7 +230,7 @@ class RestaurantDailyReconciliation(models.Model):
         )
         pos_non_cash = sum(payments.mapped("amount"))
 
-        online_orders = self.env["online.order"].search(
+        online_orders = self.env["online.order"].sudo().search(
             [
                 ("branch_id", "=", config_id),
                 ("state", "in", ["accepted", "cooking", "ready", "done"]),
@@ -250,11 +250,11 @@ class RestaurantDailyReconciliation(models.Model):
         bank_mutation=None,
     ):
         d = self._parse_date(target_date)
-        config = self.env["pos.config"].browse(int(config_id)).exists()
+        config = self.env["pos.config"].sudo().browse(int(config_id)).exists()
         if not config:
             raise UserError(_("Cabang POS tidak ditemukan."))
 
-        closing = self.env["restaurant.cash.closing"].search(
+        closing = self.env["restaurant.cash.closing"].sudo().search(
             [
                 ("config_id", "=", config.id),
                 ("date", "=", d),
@@ -270,7 +270,7 @@ class RestaurantDailyReconciliation(models.Model):
         cash_physical = closing.counted_cash or 0.0
         cash_deposit = closing.counted_cash or 0.0
 
-        existing = self.search([("config_id", "=", config.id), ("date", "=", d)], limit=1)
+        existing = self.sudo().search([("config_id", "=", config.id), ("date", "=", d)], limit=1)
         resolved_edc = (
             float(edc_settlement)
             if edc_settlement is not None
@@ -304,13 +304,13 @@ class RestaurantDailyReconciliation(models.Model):
         if existing:
             existing.write(vals)
             return existing
-        return self.create(vals)
+        return self.sudo().create(vals)
 
     @api.model
     def get_reconciliation_dashboard_data(self, config_id=None, target_date=None, tolerance_limit=None):
         self._check_finance_access()
         d = self._parse_date(target_date)
-        configs = self.env["pos.config"].search([], order="id asc")
+        configs = self.env["pos.config"].sudo().search([], order="id asc")
         branches = []
         for cfg in configs:
             closed = self.is_branch_closed(cfg.id, d)
@@ -325,11 +325,11 @@ class RestaurantDailyReconciliation(models.Model):
         selected_id = int(config_id) if config_id else (configs[:1].id if configs else False)
         selected_data = None
         if selected_id:
-            cfg = self.env["pos.config"].browse(selected_id).exists()
+            cfg = self.env["pos.config"].sudo().browse(selected_id).exists()
             if cfg:
-                rec = self.search([("config_id", "=", cfg.id), ("date", "=", d)], limit=1)
+                rec = self.sudo().search([("config_id", "=", cfg.id), ("date", "=", d)], limit=1)
                 if not rec and self.is_branch_closed(cfg.id, d):
-                    rec = self.run_reconciliation(cfg.id, d, tolerance_limit=tolerance_limit)
+                    rec = self.sudo().run_reconciliation(cfg.id, d, tolerance_limit=tolerance_limit)
 
                 if rec:
                     if tolerance_limit is not None and float(tolerance_limit) != rec.tolerance_limit:
@@ -408,9 +408,9 @@ class RestaurantDailyReconciliation(models.Model):
     def confirm_reconciliation(self, config_id, target_date=None, tolerance_limit=None, notes=""):
         self._check_finance_access()
         d = self._parse_date(target_date)
-        rec = self.search([("config_id", "=", int(config_id)), ("date", "=", d)], limit=1)
+        rec = self.sudo().search([("config_id", "=", int(config_id)), ("date", "=", d)], limit=1)
         if not rec:
-            rec = self.run_reconciliation(config_id, d, tolerance_limit=tolerance_limit)
+            rec = self.sudo().run_reconciliation(config_id, d, tolerance_limit=tolerance_limit)
         if not rec or rec.state == "not_closed":
             raise UserError(_("Cabang belum menyelesaikan penutupan kasir pada tanggal ini."))
 

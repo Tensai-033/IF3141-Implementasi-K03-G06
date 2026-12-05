@@ -64,7 +64,7 @@ class RestaurantSalesReport(models.AbstractModel):
         d = self._parse_date(target_date)
         start_dt, end_dt = self._date_bounds(d)
 
-        configs = self.env["pos.config"].search([], order="id asc")
+        configs = self.env["pos.config"].sudo().search([], order="id asc")
         branches = [{"id": cfg.id, "name": cfg.name} for cfg in configs]
         if config_id == "empty":
             return {"branches": branches, "selected_config_id": "empty", "date": str(d), "items": []}
@@ -96,7 +96,7 @@ class RestaurantSalesReport(models.AbstractModel):
             }
         )
 
-        pos_orders = self.env["pos.order"].search(order_domain)
+        pos_orders = self.env["pos.order"].sudo().search(order_domain)
         for order in pos_orders:
             for line in order.lines:
                 product = line.product_id
@@ -113,7 +113,7 @@ class RestaurantSalesReport(models.AbstractModel):
                     entry["stock_left"] = max(0.0, 20.0 - entry["sold"])
                 entry["status"] = "Menipis" if entry["stock_left"] <= 10 else "Aman"
 
-        online_orders = self.env["online.order"].search(online_domain)
+        online_orders = self.env["online.order"].sudo().search(online_domain)
         for order in online_orders:
             for line in order.line_ids:
                 product = line.product_id
@@ -167,7 +167,7 @@ class RestaurantSalesReport(models.AbstractModel):
             lambda: {"name": "", "qty": 0.0, "revenue": 0.0, "channels": defaultdict(float)}
         )
 
-        pos_orders = self.env["pos.order"].search(
+        pos_orders = self.env["pos.order"].sudo().search(
             [
                 ("state", "in", ["paid", "done", "invoiced"]),
                 ("date_order", ">=", start_dt),
@@ -185,7 +185,7 @@ class RestaurantSalesReport(models.AbstractModel):
                 p["revenue"] += line.price_subtotal_incl or line.price_subtotal or 0.0
                 p["channels"]["Gerai (Dine-in)"] += line.qty or 0.0
 
-        online_orders = self.env["online.order"].search(
+        online_orders = self.env["online.order"].sudo().search(
             [
                 ("state", "in", ["accepted", "cooking", "ready", "done"]),
                 ("order_time", ">=", start_dt),
@@ -252,14 +252,14 @@ class RestaurantSalesReport(models.AbstractModel):
         d = self._parse_date(target_date)
         start_dt, end_dt = self._date_bounds(d)
 
-        configs = self.env["pos.config"].search([], order="id asc")
-        Reconciliation = self.env["restaurant.daily.reconciliation"]
-        Closing = self.env["restaurant.cash.closing"]
-        PettyCash = self.env["restaurant.petty.cash"]
+        configs = self.env["pos.config"].sudo().search([], order="id asc")
+        Reconciliation = self.env["restaurant.daily.reconciliation"].sudo()
+        Closing = self.env["restaurant.cash.closing"].sudo()
+        PettyCash = self.env["restaurant.petty.cash"].sudo()
 
         branches = []
         for cfg in configs:
-            pos_orders = self.env["pos.order"].search(
+            pos_orders = self.env["pos.order"].sudo().search(
                 [
                     ("config_id", "=", cfg.id),
                     ("state", "in", ["paid", "done", "invoiced"]),
@@ -267,7 +267,7 @@ class RestaurantSalesReport(models.AbstractModel):
                     ("date_order", "<", end_dt),
                 ]
             )
-            online_orders = self.env["online.order"].search(
+            online_orders = self.env["online.order"].sudo().search(
                 [
                     ("branch_id", "=", cfg.id),
                     ("state", "in", ["accepted", "cooking", "ready", "done"]),
