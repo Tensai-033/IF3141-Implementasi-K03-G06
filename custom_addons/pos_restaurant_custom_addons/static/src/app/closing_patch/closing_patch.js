@@ -31,9 +31,24 @@ patch(ClosePosPopup.prototype, {
         return "Rp " + (pettyCashStore.totalToday || 0).toLocaleString("id-ID");
     },
 
-    onBankTransferFileChange(ev) {
+    async onBankTransferFileChange(ev) {
         const file = ev.target.files[0];
         if (!file) return;
+
+        const allowedExt = /\.(pdf|png|jpe?g|gif|webp|bmp)$/i;
+        const mime = (file.type || "").toLowerCase();
+        const isAllowedMime = mime === "application/pdf" || mime.startsWith("image/");
+        if (!allowedExt.test(file.name) || (mime && !isAllowedMime)) {
+            ev.target.value = "";
+            this.state.bankTransferFileName = "";
+            this.state.bankTransferBase64 = "";
+            await this.popup.add(ErrorPopup, {
+                title: "Format File Tidak Didukung",
+                body: "Bukti transfer hanya menerima file PDF atau gambar (PNG, JPG, JPEG, WEBP, GIF, BMP).",
+            });
+            return;
+        }
+
         this.state.bankTransferFileName = file.name;
         const reader = new FileReader();
         reader.onload = (e) => {

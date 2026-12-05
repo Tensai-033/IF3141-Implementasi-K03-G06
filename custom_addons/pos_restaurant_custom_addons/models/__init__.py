@@ -5,5 +5,7 @@ from . import cash_closing
 from . import reconciliation
 from . import sales_report
 from . import res_users
+from . import restaurant_configuration
+from . import restaurant_table
 from . import chart_template
 from . import pos_payment_method

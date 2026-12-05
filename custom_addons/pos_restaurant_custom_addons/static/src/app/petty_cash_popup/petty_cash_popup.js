@@ -23,19 +23,8 @@ export class PettyCashPopup extends AbstractAwaitablePopup {
         this.orm = useService("orm");
         this.notification = useService("pos_notification");
 
-        // Daftar Kategori Keperluan
-        this.categories = [
-            { key: "kitchen", label: "Bahan Baku & Dapur Darurat (Bumbu, Es Batu, Sayur)" },
-            { key: "gas_lpg", label: "Gas LPG & Listrik Operasional" },
-            { key: "hygiene", label: "Kebersihan & Sanitasi Toko (Sabun, Plastik Sampah)" },
-            { key: "galon_konsumsi", label: "Konsumsi Karyawan & Air Galon" },
-            { key: "store", label: "Perlengkapan Toko / Kasir (Kertas Struk, ATK, Baterai)" },
-            { key: "maintenance", label: "Perbaikan & Servis Alat Restoran" },
-            { key: "transport", label: "Transportasi & Kurir Pengambilan Bahan" },
-            { key: "other", label: "Keperluan Mendesak Lain-lain" },
-        ];
-
         this.state = useState({
+            categories: [],
             amount: "",
             category: "",
             notes: "",
@@ -47,7 +36,26 @@ export class PettyCashPopup extends AbstractAwaitablePopup {
             successMessage: "",
             isSubmitting: false,
         });
+        this.loadCategories();
         this.loadRecords();
+    }
+
+    get categories() {
+        return this.state.categories;
+    }
+
+    async loadCategories() {
+        try {
+            const cats = await this.orm.call(
+                "restaurant.petty.cash.category",
+                "get_active_categories",
+                []
+            );
+            this.state.categories = cats || [];
+        } catch (error) {
+            this.state.errorMessage =
+                error?.data?.message || error?.message || "Daftar kategori kas kecil tidak dapat dimuat.";
+        }
     }
 
     async loadRecords() {

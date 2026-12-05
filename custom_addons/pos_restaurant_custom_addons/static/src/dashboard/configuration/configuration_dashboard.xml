@@ -16,7 +16,7 @@
                     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge bg-primary px-2.5 py-1.5">
+                                <span class="badge bg-primary text-white px-2.5 py-1.5">
                                     <i class="fa fa-sliders me-1"></i> Dashboard Administrasi POS Cloud
                                 </span>
                                 <span class="text-muted small">| Sinkronisasi Terpusat &amp; Hak Akses</span>
@@ -29,7 +29,7 @@
                             <span class="small fw-bold text-muted text-nowrap">
                                 <i class="fa fa-user-circle me-1"></i> Akun Aktif:
                             </span>
-                            <span class="badge bg-dark px-3 py-2 fs-6">
+                            <span class="badge bg-dark text-white px-3 py-2 fs-6">
                                 <i class="fa fa-shield me-1 text-warning"></i>
                                 <t t-esc="access.role_label || 'Pengguna'"/>
                                 (<t t-esc="access.login || '-'"/>)
@@ -39,14 +39,9 @@
                     <div class="mt-3 pt-2 border-top small d-flex align-items-center justify-content-between text-muted">
                         <div>
                             <span class="fw-bold text-dark">Wewenang Aktif: </span>
-                            <span t-if="state.configRole === 'admin'" class="text-success fw-semibold">
-                                <i class="fa fa-check-circle me-1"></i> Akses Administrator (Menu &amp; Harga, Akun Pengguna &amp; Hak Akses, serta Log Audit)
-                            </span>
-                            <span t-elif="state.configRole === 'finance'" class="text-primary fw-semibold">
-                                <i class="fa fa-check-circle me-1"></i> Wewenang Keuangan (Kategori Kas Kecil, Batas Toleransi Selisih Rekonsiliasi, dan Log Audit)
-                            </span>
-                            <span t-elif="state.configRole === 'gm'" class="text-primary fw-semibold">
-                                <i class="fa fa-check-circle me-1"></i> Wewenang Eksekutif (Kategori Kas Kecil, Batas Toleransi Selisih Rekonsiliasi, dan Log Audit)
+                            <span t-if="activeAuthoritySummary" class="text-success fw-semibold">
+                                <i class="fa fa-check-circle me-1"></i>
+                                <t t-esc="activeAuthoritySummary"/>
                             </span>
                             <span t-else="" class="text-danger fw-semibold">
                                 <i class="fa fa-lock me-1"></i> Tidak memiliki wewenang konfigurasi sistem
@@ -104,7 +99,7 @@
                             <i class="fa fa-lock text-danger mb-3" style="font-size: 56px;"></i>
                             <h4 class="fw-bold text-dark">Akses Dibatasi</h4>
                             <p class="text-muted w-75 mx-auto mb-3">
-                                Anda sedang masuk sebagai <strong t-esc="access.role_label || state.configRole"/> (<code t-esc="access.login || '-'"/>). Konfigurasi bagian ini dibatasi khusus untuk wewenang yang sesuai.
+                                Anda sedang masuk sebagai <strong t-esc="access.role_label || '-'"/> (<code t-esc="access.login || '-'"/>). Konfigurasi bagian ini dibatasi khusus untuk wewenang yang sesuai.
                             </p>
                             <div class="alert alert-warning py-2 px-3 d-inline-block small mx-auto">
                                 <i class="fa fa-exclamation-triangle me-1"></i>
@@ -135,7 +130,7 @@
                                         <div class="col-md-2">
                                             <label class="form-label small fw-bold text-muted">Kategori:</label>
                                             <select class="form-select" t-model="state.newMenuCategory">
-                                                <t t-foreach="menuCategoryOptions" t-as="cat" t-key="cat">
+                                                <t t-foreach="store.menuCategories" t-as="cat" t-key="cat">
                                                     <option t-att-value="cat" t-esc="cat"/>
                                                 </t>
                                             </select>
@@ -147,7 +142,7 @@
                                         <div class="col-md-3">
                                             <label class="form-label small fw-bold text-muted">Berlaku di Cabang:</label>
                                             <select class="form-select" t-model="state.newMenuBranches">
-                                                <t t-foreach="branchOptions" t-as="branch" t-key="branch">
+                                                <t t-foreach="store.branches" t-as="branch" t-key="branch">
                                                     <option t-att-value="branch" t-esc="branch"/>
                                                 </t>
                                             </select>
@@ -165,7 +160,7 @@
                                 <div class="card bg-white border rounded-3 p-3 shadow-sm">
                                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
                                         <span><i class="fa fa-list me-2 text-primary"></i> Daftar Menu &amp; Harga yang Berlaku</span>
-                                        <span class="badge bg-success" t-esc="store.menuItems.length + ' Menu Aktif'"/>
+                                        <span class="badge bg-success text-white" t-esc="store.menuItems.length + ' Menu Aktif'"/>
                                     </h6>
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-hover align-middle m-0" style="font-size: 13.5px;">
@@ -188,7 +183,7 @@
                                                         <td class="text-end fw-bold text-primary" t-esc="formatRupiah(item.price)"/>
                                                         <td class="text-muted" t-esc="item.branches"/>
                                                         <td class="text-center">
-                                                            <span class="badge bg-success"><i class="fa fa-check me-1"></i> Aktif</span>
+                                                            <span class="badge bg-success text-white"><i class="fa fa-check me-1"></i> Aktif</span>
                                                         </td>
                                                     </tr>
                                                 </t>
@@ -209,9 +204,13 @@
                                             <label class="form-label small fw-bold text-muted">Nama Lengkap:</label>
                                             <input type="text" class="form-control" placeholder="Nama Karyawan" t-model="state.newUserName"/>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <label class="form-label small fw-bold text-muted">ID Login (Username):</label>
                                             <input type="text" class="form-control" placeholder="username_login" t-model="state.newUserLogin"/>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small fw-bold text-muted">Password Awal:</label>
+                                            <input type="password" class="form-control" placeholder="Min. 6 karakter" t-model="state.newUserPassword"/>
                                         </div>
                                         <div class="col-md-3">
                                             <label class="form-label small fw-bold text-muted">Peran &amp; Hak Akses:</label>
@@ -221,11 +220,12 @@
                                                 </t>
                                             </select>
                                         </div>
-                                        <div class="col-md-3">
+                                        <div class="col-md-2">
                                             <label class="form-label small fw-bold text-muted">Penempatan Cabang:</label>
-                                            <select class="form-select" t-model="state.newUserBranch">
-                                                <t t-foreach="userBranchOptions" t-as="branch" t-key="branch">
-                                                    <option t-att-value="branch" t-esc="branch"/>
+                                            <select class="form-select" t-model="state.newUserBranchId">
+                                                <option value="">Semua Cabang</option>
+                                                <t t-foreach="store.userBranches" t-as="branch" t-key="branch.id">
+                                                    <option t-att-value="branch.id" t-esc="branch.name"/>
                                                 </t>
                                             </select>
                                         </div>
@@ -242,7 +242,7 @@
                                 <div class="card bg-white border rounded-3 p-3 shadow-sm">
                                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
                                         <span><i class="fa fa-users me-2 text-primary"></i> Daftar Akun Pengguna &amp; Wewenang Akses</span>
-                                        <span class="badge bg-primary" t-esc="store.usersList.length + ' Pengguna Aktif'"/>
+                                        <span class="badge bg-primary text-white" t-esc="store.usersList.length + ' Pengguna Aktif'"/>
                                     </h6>
                                     <div class="table-responsive">
                                         <table class="table table-bordered table-hover align-middle m-0" style="font-size: 13.5px;">
@@ -265,7 +265,7 @@
                                                         <td><span class="badge bg-light text-dark border" t-esc="u.role"/></td>
                                                         <td class="text-muted" t-esc="u.branch"/>
                                                         <td class="text-center">
-                                                            <span class="badge bg-success"><i class="fa fa-check me-1"></i> Aktif</span>
+                                                            <span class="badge bg-success text-white"><i class="fa fa-check me-1"></i> Aktif</span>
                                                         </td>
                                                     </tr>
                                                 </t>
@@ -301,14 +301,14 @@
                                 <div class="card bg-white border rounded-3 p-3 shadow-sm">
                                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-3 d-flex justify-content-between align-items-center">
                                         <span><i class="fa fa-check-square-o me-2 text-primary"></i> Daftar Kategori Pengeluaran Kas Kecil yang Sah</span>
-                                        <span class="badge bg-success" t-esc="store.pettyCategories.length + ' Kategori Sah'"/>
+                                        <span class="badge bg-success text-white" t-esc="store.pettyCategories.length + ' Kategori Sah'"/>
                                     </h6>
                                     <div class="row g-2">
-                                        <t t-foreach="store.pettyCategories" t-as="cat" t-key="cat">
+                                        <t t-foreach="store.pettyCategories" t-as="cat" t-key="cat.id">
                                             <div class="col-md-6">
                                                 <div class="p-2.5 border rounded-2 bg-light d-flex align-items-center gap-2">
                                                     <i class="fa fa-check-circle text-success fs-6"></i>
-                                                    <span class="fw-semibold text-dark small" t-esc="cat"/>
+                                                    <span class="fw-semibold text-dark small" t-esc="cat.label"/>
                                                 </div>
                                             </div>
                                         </t>
@@ -355,7 +355,7 @@
                                             <span class="fs-4 fw-bold text-primary" t-esc="formatRupiah(store.toleranceLimit)"/>
                                         </div>
                                         <div>
-                                            <span class="badge bg-success mb-1"><i class="fa fa-check me-1"></i> Aktif Berlaku</span>
+                                            <span class="badge bg-success text-white mb-1"><i class="fa fa-check me-1"></i> Aktif Berlaku</span>
                                             <div class="text-muted small">
                                                 Diterapkan pada seluruh proses rekonsiliasi harian kasir cabang (Dago, Dipatiukur, Riau, Buah Batu).
                                             </div>
@@ -371,7 +371,7 @@
                                         <h6 class="fw-bold text-dark m-0">
                                             <i class="fa fa-history text-primary me-2"></i> Log Audit Perubahan Konfigurasi
                                         </h6>
-                                        <span class="badge bg-secondary">Tersimpan Permanen (5 Tahun)</span>
+                                        <span class="badge bg-secondary text-white">Tersimpan Permanen (5 Tahun)</span>
                                     </div>
                                     <p class="text-muted small mb-3">
                                         Setiap perubahan konfigurasi sistem (menu, harga, penambahan cabang, akun hak akses, kategori kas kecil, batas toleransi) dicatat secara permanen bersama identitas pengguna dan waktu perubahan.
@@ -389,7 +389,7 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <t t-foreach="store.auditLogs" t-as="log" t-key="log_index">
+                                                <t t-foreach="store.auditLogs" t-as="log" t-key="log.id">
                                                     <tr>
                                                         <td class="text-muted fw-semibold" t-esc="log.timestamp"/>
                                                         <td><code class="text-primary fw-bold" t-esc="log.user"/></td>
@@ -397,7 +397,7 @@
                                                         <td class="text-muted" t-esc="log.branch"/>
                                                         <td class="text-dark" t-esc="log.description"/>
                                                         <td class="text-center">
-                                                            <span class="badge bg-success">
+                                                            <span class="badge bg-success text-white">
                                                                 <i class="fa fa-check me-1"></i> <t t-esc="log.status"/>
                                                             </span>
                                                         </td>

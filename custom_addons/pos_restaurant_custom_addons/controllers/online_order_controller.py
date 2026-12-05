@@ -14,7 +14,26 @@ class OnlineOrderWebhookController(http.Controller):
         csrf=False,
     )
     def receive_online_order_webhook(self, **kwargs):
-        """Webhook API untuk menerima pesanan online dari GoFood, GrabFood, ShopeeFood."""
+        """Webhook API untuk menerima pesanan online dari GoFood, GrabFood, ShopeeFood.
+
+        Jika parameter sistem `pos_restaurant_custom_addons.webhook_secret` dikonfigurasi,
+        pemanggil wajib menyertakan header `X-Webhook-Secret` yang cocok.
+        """
+        expected_secret = (
+            request.env["ir.config_parameter"]
+            .sudo()
+            .get_param("pos_restaurant_custom_addons.webhook_secret", default="")
+            .strip()
+        )
+        if expected_secret:
+            provided_secret = (
+                request.httprequest.headers.get("X-Webhook-Secret", "").strip()
+            )
+            if provided_secret != expected_secret:
+                return {
+                    "success": False,
+                    "error": "Unauthorized webhook secret.",
+                }
         payload = request.get_json_data() if hasattr(request, "get_json_data") else kwargs
         if isinstance(payload, dict) and "params" in payload and isinstance(payload["params"], dict):
             payload = payload["params"]

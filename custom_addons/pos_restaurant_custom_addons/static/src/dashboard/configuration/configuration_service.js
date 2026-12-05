@@ -1,143 +1,104 @@
 /** @odoo-module **/
 
 import { reactive } from "@odoo/owl";
-import {
-    CONFIG_ROLE_PERMISSIONS,
-    CONFIG_SECTION_REQUIRED_ROLE,
-    DEFAULT_PETTY_CASH_CATEGORIES,
-} from "@pos_restaurant_custom_addons/shared/constants";
-import { getCurrentTimestampWib } from "@pos_restaurant_custom_addons/shared/format";
+import { CONFIG_SECTION_REQUIRED_ROLE } from "@pos_restaurant_custom_addons/shared/constants";
 
 /**
- * Store & Service Data untuk modul Konfigurasi & Hak Akses.
- *
- * Saat ini menggunakan data mock di memori agar UI dapat diuji langsung.
- * Saat integrasi backend siap, method pada store ini cukup diarahkan ke
- * `orm.call(...)` tanpa mengubah komponen tampilan OWL.
+ * Store & Service Data Persisten untuk modul Konfigurasi & Hak Akses (F-11).
+ * Seluruh operasi baca/tulis terhubung langsung ke model backend
+ * `restaurant.configuration`, `restaurant.petty.cash.category`, dan
+ * `restaurant.config.audit.log`.
  */
-
-const initialTime = getCurrentTimestampWib();
-
 export const configurationStore = reactive({
+    loaded: false,
+    loading: false,
     toleranceLimit: 50000,
-
-    menuItems: [
-        { id: 1, name: "Ayam Bakar Madu Spesial", category: "Makanan", price: 42000, branches: "Semua Cabang", status: "Aktif" },
-        { id: 2, name: "Ayam Goreng Kremes", category: "Makanan", price: 35000, branches: "Semua Cabang", status: "Aktif" },
-        { id: 3, name: "Ayam Geprek Sambal Korek", category: "Makanan", price: 32000, branches: "Semua Cabang", status: "Aktif" },
-        { id: 4, name: "Nasi Goreng Seafood", category: "Makanan", price: 38000, branches: "Cabang Dago & Riau", status: "Aktif" },
-        { id: 5, name: "Ice Tea Resto", category: "Minuman", price: 10000, branches: "Semua Cabang", status: "Aktif" },
-        { id: 6, name: "Kopi Susu Gula Aren", category: "Minuman", price: 18000, branches: "Semua Cabang", status: "Aktif" },
-    ],
-
-    usersList: [
-        { id: 1, name: "Kru Dapur (Kasir)", login: "kasir", role: "Kru Dapur (Kasir)", branch: "Cabang Dago", status: "Aktif" },
-        { id: 2, name: "Kepala Toko", login: "kepala_toko", role: "Kepala Toko", branch: "Cabang Dago", status: "Aktif" },
-        { id: 3, name: "Finance", login: "finance", role: "Finance & Rekonsiliasi", branch: "Kantor Pusat", status: "Aktif" },
-        { id: 4, name: "General Manager", login: "gm", role: "General Manager", branch: "Semua Cabang", status: "Aktif" },
-        { id: 5, name: "Purchasing", login: "purchasing", role: "Purchasing & Logistik", branch: "Gudang Pusat", status: "Aktif" },
-        { id: 6, name: "Marketing Manager", login: "marketing", role: "Marketing Manager", branch: "Kantor Pusat", status: "Aktif" },
-        { id: 7, name: "Admin Sistem Restoran", login: "admin_pos", role: "Admin Sistem", branch: "Semua Cabang", status: "Aktif" },
-    ],
-
-    pettyCategories: DEFAULT_PETTY_CASH_CATEGORIES.map((c) => c.label),
-
-    auditLogs: [
-        {
-            timestamp: initialTime.full,
-            user: "admin",
-            section: "Menu & Harga",
-            branch: "Semua Cabang",
-            description: "Penyesuaian harga Ayam Bakar Madu Spesial menjadi Rp 42.000",
-            status: "Diterapkan Aktif",
-        },
-        {
-            timestamp: "08 Nov 2026, 13:15 WIB",
-            user: "siti_finance",
-            section: "Batas Toleransi Selisih",
-            branch: "Semua Cabang",
-            description: "Konfigurasi batas toleransi selisih rekonsiliasi diset ke Rp 50.000",
-            status: "Aktif",
-        },
-        {
-            timestamp: "07 Nov 2026, 17:30 WIB",
-            user: "admin",
-            section: "Akun & Hak Akses",
-            branch: "Cabang Dago",
-            description: "Pemberian hak akses Kasir Cabang untuk Budi Santoso",
-            status: "Aktif",
-        },
-        {
-            timestamp: "07 Nov 2026, 11:20 WIB",
-            user: "irwan_gm",
-            section: "Kategori Kas Kecil",
-            branch: "Semua Cabang",
-            description: "Penambahan kategori operasional Gas LPG & Listrik",
-            status: "Aktif",
-        },
-    ],
-
-    isRoleAuthorized(role, section) {
-        const allowedSections = CONFIG_ROLE_PERMISSIONS[role] || [];
-        return allowedSections.includes(section);
-    },
+    menuItems: [],
+    usersList: [],
+    pettyCategories: [],
+    auditLogs: [],
+    branches: ["Semua Cabang"],
+    userBranches: [],
+    menuCategories: ["Makanan", "Minuman", "Paket Hemat"],
 
     getRequiredRoleLabel(section) {
         return CONFIG_SECTION_REQUIRED_ROLE[section] || "Administrator";
     },
 
-    resolveAuditActor(role, actorLogin = "") {
-        if (actorLogin) return actorLogin;
-        if (role === "admin") return "admin_pos";
-        if (role === "finance") return "finance";
-        return "gm";
+    async load(orm) {
+        this.loading = true;
+        try {
+            const data = await orm.call("restaurant.configuration", "get_configuration_data", []);
+            if (data && typeof data === "object") {
+                this.toleranceLimit = data.tolerance_limit ?? 50000;
+                this.menuItems = data.menu_items || [];
+                this.usersList = data.users_list || [];
+                this.pettyCategories = data.petty_categories || [];
+                this.auditLogs = data.audit_logs || [];
+                this.branches = data.branches?.length ? data.branches : ["Semua Cabang"];
+                this.userBranches = data.user_branches || [];
+                this.menuCategories = data.menu_categories?.length
+                    ? data.menu_categories
+                    : ["Makanan", "Minuman", "Paket Hemat"];
+                this.loaded = true;
+            }
+            return data;
+        } finally {
+            this.loading = false;
+        }
     },
 
-    addAuditLog({ role, actorLogin = "", section, description, branch = "Semua Cabang" }) {
-        const now = getCurrentTimestampWib();
-        this.auditLogs.unshift({
-            timestamp: now.full,
-            user: this.resolveAuditActor(role, actorLogin),
-            section,
-            branch,
-            description,
-            status: "Diterapkan Aktif",
-        });
+    async saveMenuItem(orm, payload) {
+        const res = await orm.call("restaurant.configuration", "save_menu_item", [payload]);
+        if (res?.item) {
+            const idx = this.menuItems.findIndex((m) => m.id === res.item.id);
+            if (idx >= 0) {
+                this.menuItems[idx] = res.item;
+            } else {
+                this.menuItems.unshift(res.item);
+            }
+            if (res.item.category && !this.menuCategories.includes(res.item.category)) {
+                this.menuCategories.push(res.item.category);
+            }
+        }
+        if (res?.audit_log) {
+            this.auditLogs.unshift(res.audit_log);
+        }
+        return res;
     },
 
-    addMenuItem({ name, category, price, branches }) {
-        const newItem = {
-            id: this.menuItems.length + 1,
-            name,
-            category,
-            price,
-            branches,
-            status: "Aktif",
-        };
-        this.menuItems.push(newItem);
-        return newItem;
+    async createUserAccount(orm, payload) {
+        const res = await orm.call("restaurant.configuration", "create_user_account", [payload]);
+        if (res?.user) {
+            this.usersList.push(res.user);
+        }
+        if (res?.audit_log) {
+            this.auditLogs.unshift(res.audit_log);
+        }
+        return res;
     },
 
-    addUser({ name, login, role, branch }) {
-        const newUser = {
-            id: this.usersList.length + 1,
-            name,
-            login,
-            role,
-            branch,
-            status: "Aktif",
-        };
-        this.usersList.push(newUser);
-        return newUser;
+    async addPettyCategory(orm, categoryName) {
+        const res = await orm.call("restaurant.configuration", "add_petty_cash_category", [
+            categoryName,
+        ]);
+        if (res?.category) {
+            this.pettyCategories.push(res.category);
+        }
+        if (res?.audit_log) {
+            this.auditLogs.unshift(res.audit_log);
+        }
+        return res;
     },
 
-    addPettyCategory(categoryName) {
-        this.pettyCategories.push(categoryName);
-        return categoryName;
-    },
-
-    updateToleranceLimit(limit) {
-        this.toleranceLimit = limit;
-        return limit;
+    async updateToleranceLimit(orm, limit) {
+        const res = await orm.call("restaurant.configuration", "update_tolerance_limit", [limit]);
+        if (res && typeof res.tolerance_limit === "number") {
+            this.toleranceLimit = res.tolerance_limit;
+        }
+        if (res?.audit_log) {
+            this.auditLogs.unshift(res.audit_log);
+        }
+        return res;
     },
 });

@@ -281,10 +281,11 @@ class RestaurantDailyReconciliation(models.Model):
             if bank_mutation is not None
             else (existing.bank_mutation if existing else resolved_edc)
         )
+        default_tol = self.env["restaurant.configuration"].get_configured_tolerance_limit()
         resolved_tolerance = (
             float(tolerance_limit)
             if tolerance_limit is not None
-            else (existing.tolerance_limit if existing else 50000.0)
+            else (existing.tolerance_limit if existing else default_tol)
         )
 
         vals = {
@@ -309,6 +310,10 @@ class RestaurantDailyReconciliation(models.Model):
     @api.model
     def get_reconciliation_dashboard_data(self, config_id=None, target_date=None, tolerance_limit=None):
         self._check_finance_access()
+        configured_tolerance = self.env["restaurant.configuration"].get_configured_tolerance_limit()
+        effective_tolerance = (
+            float(tolerance_limit) if tolerance_limit is not None else configured_tolerance
+        )
         d = self._parse_date(target_date)
         configs = self.env["pos.config"].sudo().search([], order="id asc")
         branches = []
@@ -329,7 +334,7 @@ class RestaurantDailyReconciliation(models.Model):
             if cfg:
                 rec = self.sudo().search([("config_id", "=", cfg.id), ("date", "=", d)], limit=1)
                 if not rec and self.is_branch_closed(cfg.id, d):
-                    rec = self.sudo().run_reconciliation(cfg.id, d, tolerance_limit=tolerance_limit)
+                    rec = self.sudo().run_reconciliation(cfg.id, d, tolerance_limit=effective_tolerance)
 
                 if rec:
                     if tolerance_limit is not None and float(tolerance_limit) != rec.tolerance_limit:
@@ -389,7 +394,7 @@ class RestaurantDailyReconciliation(models.Model):
                         "cash_diff": 0.0,
                         "non_cash_diff": 0.0,
                         "total_diff": 0.0,
-                        "tolerance_limit": float(tolerance_limit) if tolerance_limit is not None else 50000.0,
+                        "tolerance_limit": effective_tolerance,
                         "exceeds_tolerance": False,
                         "status": "not_closed",
                         "status_label": "Belum Ditutup",
@@ -401,12 +406,17 @@ class RestaurantDailyReconciliation(models.Model):
             "date": str(d),
             "branches": branches,
             "selected_config_id": selected_id,
+            "configured_tolerance": configured_tolerance,
             "reconciliation": selected_data,
         }
 
     @api.model
     def confirm_reconciliation(self, config_id, target_date=None, tolerance_limit=None, notes=""):
         self._check_finance_access()
+        configured_tolerance = self.env["restaurant.configuration"].get_configured_tolerance_limit()
+        effective_tolerance = (
+            float(tolerance_limit) if tolerance_limit is not None else configured_tolerance
+        )
         d = self._parse_date(target_date)
         rec = self.sudo().search([("config_id", "=", int(config_id)), ("date", "=", d)], limit=1)
         if not rec:

@@ -40,3 +40,9 @@ dump/*
 reference_pos/
 reference_pos_restaurant/
 
+# Uploaded deposit proofs (PDF & images)
+custom_addons/pos_restaurant_custom_addons/uploads/deposit_proofs/*
+!custom_addons/pos_restaurant_custom_addons/uploads/deposit_proofs/.gitkeep
+!custom_addons/pos_restaurant_custom_addons/uploads/deposit_proofs/.gitignore
+
+

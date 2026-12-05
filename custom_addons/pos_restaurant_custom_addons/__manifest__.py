@@ -21,6 +21,7 @@
         "views/petty_cash_views.xml",
         "views/cash_closing_views.xml",
         "views/reconciliation_views.xml",
+        "views/login_templates.xml",
         "views/menus.xml",
         "data/pos_data.xml",
         "data/seed_data.xml",

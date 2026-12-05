@@ -50,6 +50,7 @@ export class RestaurantManagementDashboard extends Component {
             reconBranch: "",
             reconDate: today,
             toleranceLimit: configurationStore.toleranceLimit,
+            toleranceLoadedFromServer: false,
             reconBranches: [],
             reconData: null,
 
@@ -104,11 +105,19 @@ export class RestaurantManagementDashboard extends Component {
         this.state.loading = true;
         try {
             const configId = this.state.reconBranch ? parseInt(this.state.reconBranch, 10) : null;
+            const tolParam = this.state.toleranceLoadedFromServer
+                ? Number(this.state.toleranceLimit || 0)
+                : null;
             const res = await this.orm.call(
                 "restaurant.daily.reconciliation",
                 "get_reconciliation_dashboard_data",
-                [configId, this.state.reconDate, Number(this.state.toleranceLimit || 0)]
+                [configId, this.state.reconDate, tolParam]
             );
+            if (!this.state.toleranceLoadedFromServer && typeof res.configured_tolerance === "number") {
+                this.state.toleranceLimit = res.configured_tolerance;
+                configurationStore.toleranceLimit = res.configured_tolerance;
+                this.state.toleranceLoadedFromServer = true;
+            }
             this.state.reconBranches = res.branches || [];
             if (res.selected_config_id) {
                 this.state.reconBranch = String(res.selected_config_id);

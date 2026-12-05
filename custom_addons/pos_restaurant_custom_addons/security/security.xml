@@ -10,49 +10,71 @@
     <record id="group_online_order_user" model="res.groups">
         <field name="name">Kru Dapur (Kasir)</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('point_of_sale.group_pos_user'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user'), ref('point_of_sale.group_pos_user')])]"/>
     </record>
 
     <!-- 2. Kepala Toko: POS, Petty Cash, Penutupan Kasir, Laporan Harian Cabang -->
     <record id="group_restaurant_kepala_toko" model="res.groups">
         <field name="name">Kepala Toko</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('group_online_order_user')), (4, ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('group_online_order_user'), ref('point_of_sale.group_pos_manager')])]"/>
     </record>
 
     <!-- 3. Finance: Rekonsiliasi Harian, Laporan Harian Cabang, Konfigurasi Kategori Petty Cash & Batas Toleransi -->
     <record id="group_restaurant_finance" model="res.groups">
         <field name="name">Finance</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
 
     <!-- 4. General Manager: Laporan Penjualan (GM Konsolidasi), Konfigurasi Kategori Petty Cash & Batas Toleransi -->
     <record id="group_restaurant_gm" model="res.groups">
         <field name="name">General Manager</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
 
     <!-- 5. Purchasing: Laporan Penjualan (Purchasing / Logistik Bahan Baku) -->
     <record id="group_restaurant_purchasing" model="res.groups">
         <field name="name">Purchasing</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
 
     <!-- 6. Marketing Manager: Laporan Penjualan (Marketing / Saluran & Tren Menu) -->
     <record id="group_restaurant_marketing" model="res.groups">
         <field name="name">Marketing Manager</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
     </record>
 
     <!-- 7. Admin Sistem Restoran: Konfigurasi Menu & Harga, Manajemen Pengguna & Hak Akses, Audit Log -->
     <record id="group_online_order_manager" model="res.groups">
         <field name="name">Admin Sistem Restoran</field>
         <field name="category_id" ref="module_category_pos_restaurant_custom"/>
-        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('point_of_sale.group_pos_manager'))]"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user'), ref('point_of_sale.group_pos_manager')])]"/>
         <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Record Rules Isolasi Multi-Cabang (aktif bila user memiliki restaurant_branch_id) -->
+    <record id="rule_online_order_branch_isolation" model="ir.rule">
+        <field name="name">Online Order: Isolasi Cabang Penempatan</field>
+        <field name="model_id" ref="model_online_order"/>
+        <field name="groups" eval="[(4, ref('group_online_order_user')), (4, ref('group_restaurant_kepala_toko'))]"/>
+        <field name="domain_force">[('branch_id', 'in', [False, user.restaurant_branch_id.id])] if user.restaurant_branch_id else [(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_petty_cash_branch_isolation" model="ir.rule">
+        <field name="name">Petty Cash: Isolasi Cabang Penempatan</field>
+        <field name="model_id" ref="model_restaurant_petty_cash"/>
+        <field name="groups" eval="[(4, ref('group_restaurant_kepala_toko'))]"/>
+        <field name="domain_force">[('branch_id', 'in', [False, user.restaurant_branch_id.id])] if user.restaurant_branch_id else [(1, '=', 1)]</field>
+    </record>
+
+    <record id="rule_cash_closing_branch_isolation" model="ir.rule">
+        <field name="name">Cash Closing: Isolasi Cabang Penempatan</field>
+        <field name="model_id" ref="model_restaurant_cash_closing"/>
+        <field name="groups" eval="[(4, ref('group_online_order_user')), (4, ref('group_restaurant_kepala_toko'))]"/>
+        <field name="domain_force">[('config_id', 'in', [False, user.restaurant_branch_id.id])] if user.restaurant_branch_id else [(1, '=', 1)]</field>
     </record>
 </odoo>

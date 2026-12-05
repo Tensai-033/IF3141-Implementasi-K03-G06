@@ -3,6 +3,7 @@
 import { patch } from "@web/core/utils/patch";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { EdcPopup } from "@pos_restaurant_custom_addons/app/edc_popup/edc_popup";
+import { KitchenTicketPopup } from "@pos_restaurant_custom_addons/app/kitchen_ticket_popup/kitchen_ticket_popup";
 import { useService } from "@web/core/utils/hooks";
 
 patch(PaymentScreen.prototype, {
@@ -37,5 +38,18 @@ patch(PaymentScreen.prototype, {
             this.currentOrder.selected_paymentline.transaction_id = payload.reference;
         }
         return added;
+    },
+
+    //[F-05] Struk Pembayaran Resmi hanya tampil saat validasi pembayaran di layar Payment
+    async afterOrderValidation(suggestToSync = true) {
+        const paidOrder = this.currentOrder;
+        await super.afterOrderValidation(...arguments);
+        if (paidOrder && paidOrder.orderlines && paidOrder.orderlines.length > 0) {
+            await this.popup.add(KitchenTicketPopup, {
+                order: paidOrder,
+                pos: this.pos,
+                mode: "receipt_only",
+            });
+        }
     },
 });

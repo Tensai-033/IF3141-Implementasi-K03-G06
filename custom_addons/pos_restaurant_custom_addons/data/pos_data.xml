@@ -370,4 +370,10 @@
             <field name="height">100</field>
         </record>
     </data>
+
+    <!-- Nonaktifkan POS bawaan 'Shop' & jadikan menu/kategori pos_data.xml sebagai default POS -->
+    <data noupdate="0">
+        <function model="pos.payment.method" name="_archive_default_shop"/>
+        <function model="pos.payment.method" name="_apply_default_pos_data"/>
+    </data>
 </odoo>

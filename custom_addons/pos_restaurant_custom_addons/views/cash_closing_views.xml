@@ -41,6 +41,7 @@
                             <field name="counted_cash"/>
                             <field name="deposit_proof" filename="deposit_proof_filename" widget="binary"/>
                             <field name="deposit_proof_filename" invisible="1"/>
+                            <field name="deposit_proof_path" readonly="1"/>
                         </group>
                     </group>
                     <group string="Catatan Penutupan">

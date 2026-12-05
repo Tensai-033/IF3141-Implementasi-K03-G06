@@ -1,7 +1,16 @@
+import base64
+import binascii
+import os
+import re
 from collections import defaultdict
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+
+ALLOWED_PROOF_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
+DEPOSIT_PROOF_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "uploads", "deposit_proofs")
+)
 
 
 class RestaurantCashClosing(models.Model):
@@ -25,6 +34,7 @@ class RestaurantCashClosing(models.Model):
     counted_cash = fields.Float(string="Kas Fisik Terhitung (Rp)", required=True, tracking=True)
     deposit_proof = fields.Binary(string="Bukti Setoran / Transfer", attachment=True)
     deposit_proof_filename = fields.Char(string="Nama File Bukti")
+    deposit_proof_path = fields.Char(string="Lokasi File di Repository", readonly=True)
     closing_note = fields.Text(string="Catatan Penutupan")
     state = fields.Selection(
         [("pending", "Menunggu Penutupan POS"), ("completed", "Selesai")],
@@ -41,7 +51,31 @@ class RestaurantCashClosing(models.Model):
         for vals in vals_list:
             if vals.get("name", "CLOSE/NEW") == "CLOSE/NEW":
                 vals["name"] = "CLOSE/%s" % (vals.get("session_id") or "NEW")
+            if vals.get("deposit_proof") and not self.env.context.get("skip_proof_store"):
+                stored_filename, rel_path = self._validate_and_store_deposit_proof(
+                    vals["deposit_proof"],
+                    vals.get("deposit_proof_filename"),
+                    vals.get("session_id"),
+                )
+                vals["deposit_proof_filename"] = stored_filename
+                vals["deposit_proof_path"] = rel_path
         return super().create(vals_list)
+
+    def write(self, vals):
+        if vals.get("deposit_proof") and not self.env.context.get("skip_proof_store"):
+            vals = dict(vals)
+            session_id = vals.get("session_id") or (self[:1].session_id.id if self else None)
+            filename = vals.get("deposit_proof_filename") or (
+                self[:1].deposit_proof_filename if self else None
+            )
+            stored_filename, rel_path = self._validate_and_store_deposit_proof(
+                vals["deposit_proof"],
+                filename,
+                session_id,
+            )
+            vals["deposit_proof_filename"] = stored_filename
+            vals["deposit_proof_path"] = rel_path
+        return super().write(vals)
 
     @api.constrains("counted_cash")
     def _check_counted_cash(self):
@@ -78,6 +112,71 @@ class RestaurantCashClosing(models.Model):
             )
 
     @api.model
+    def _detect_proof_extension(self, raw_bytes):
+        """Validasi magic bytes agar hanya menerima file PDF atau gambar."""
+        if raw_bytes.startswith(b"%PDF-"):
+            return ".pdf"
+        if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+            return ".png"
+        if raw_bytes.startswith(b"\xff\xd8\xff"):
+            return ".jpg"
+        if raw_bytes.startswith((b"GIF87a", b"GIF89a")):
+            return ".gif"
+        if len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+            return ".webp"
+        if raw_bytes.startswith(b"BM"):
+            return ".bmp"
+        return None
+
+    @api.model
+    def _validate_and_store_deposit_proof(self, deposit_proof_b64, filename, session_id):
+        if isinstance(deposit_proof_b64, str):
+            raw_b64 = deposit_proof_b64.split(",", 1)[-1].strip()
+        elif isinstance(deposit_proof_b64, bytes):
+            raw_b64 = deposit_proof_b64
+        else:
+            raise ValidationError(_("Format bukti transfer tidak valid."))
+
+        try:
+            raw_bytes = base64.b64decode(raw_b64, validate=True)
+        except (binascii.Error, ValueError) as error:
+            raise ValidationError(_("Data file bukti transfer tidak valid.")) from error
+
+        detected_ext = self._detect_proof_extension(raw_bytes)
+        if not detected_ext:
+            raise ValidationError(
+                _(
+                    "Bukti transfer hanya menerima file PDF atau gambar "
+                    "(PNG, JPG, JPEG, WEBP, GIF, BMP)."
+                )
+            )
+
+        base_name = os.path.basename((filename or "").strip())
+        stem, ext = os.path.splitext(base_name)
+        ext_lower = ext.lower()
+        if ext_lower and ext_lower not in ALLOWED_PROOF_EXTENSIONS:
+            raise ValidationError(
+                _(
+                    "Ekstensi file '%s' tidak didukung. Hanya file PDF dan gambar "
+                    "(PNG, JPG, JPEG, WEBP, GIF, BMP) yang diperbolehkan."
+                )
+                % ext_lower
+            )
+
+        final_ext = ext_lower or detected_ext
+        safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._-") or "bukti_transfer"
+        timestamp = fields.Datetime.now().strftime("%Y%m%d_%H%M%S")
+        stored_filename = f"session_{session_id or 'na'}_{timestamp}_{safe_stem}{final_ext}"
+
+        os.makedirs(DEPOSIT_PROOF_DIR, exist_ok=True)
+        abs_path = os.path.join(DEPOSIT_PROOF_DIR, stored_filename)
+        with open(abs_path, "wb") as proof_file:
+            proof_file.write(raw_bytes)
+
+        rel_path = f"uploads/deposit_proofs/{stored_filename}"
+        return stored_filename, rel_path
+
+    @api.model
     def save_closing(self, session_id, values=None):
         values = dict(values or {})
         session = self._session(session_id)
@@ -91,13 +190,20 @@ class RestaurantCashClosing(models.Model):
         if counted_cash < 0:
             raise ValidationError(_("Kas fisik terhitung tidak boleh negatif."))
 
+        stored_filename, rel_path = self._validate_and_store_deposit_proof(
+            values["deposit_proof"],
+            values.get("deposit_proof_filename"),
+            session.id,
+        )
+
         closing = self.search([("session_id", "=", session.id)], limit=1)
         closing_values = {
             "session_id": session.id,
             "date": fields.Date.context_today(self),
             "counted_cash": counted_cash,
             "deposit_proof": values["deposit_proof"],
-            "deposit_proof_filename": values.get("deposit_proof_filename"),
+            "deposit_proof_filename": stored_filename,
+            "deposit_proof_path": rel_path,
             "closing_note": values.get("closing_note"),
             "closed_by": self.env.user.id,
             "state": "pending",
@@ -105,10 +211,15 @@ class RestaurantCashClosing(models.Model):
         if closing:
             if closing.state == "completed":
                 raise UserError(_("Sesi POS ini sudah ditutup."))
-            closing.write(closing_values)
+            closing.with_context(skip_proof_store=True).write(closing_values)
         else:
-            closing = self.create(closing_values)
-        return {"successful": True, "id": closing.id, "name": closing.name}
+            closing = self.with_context(skip_proof_store=True).create(closing_values)
+        return {
+            "successful": True,
+            "id": closing.id,
+            "name": closing.name,
+            "deposit_proof_path": rel_path,
+        }
 
     @api.model
     def complete_closing(self, session_id):

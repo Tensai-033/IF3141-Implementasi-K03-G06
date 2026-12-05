@@ -30,8 +30,11 @@ export class KitchenTicketPopup extends AbstractAwaitablePopup {
                 minute: "2-digit",
             }) + " WIB";
 
+        this.mode = this.props.mode || (this.onlineOrder ? "both" : "kitchen_only");
+        const initialDoc = this.mode === "receipt_only" ? "receipt" : "kitchen_ticket";
+
         this.state = useState({
-            activeDoc: "kitchen_ticket", // 'kitchen_ticket' | 'receipt'
+            activeDoc: initialDoc, // 'kitchen_ticket' | 'receipt'
             connectionType: "lan", // 'lan' | 'bluetooth'
             printerConnected: true,
             printFailed: false,
@@ -39,6 +42,31 @@ export class KitchenTicketPopup extends AbstractAwaitablePopup {
             lastError: "",
             busy: false,
         });
+    }
+
+    get showKitchenTab() {
+        return this.mode === "kitchen_only" || this.mode === "both";
+    }
+
+    get showReceiptTab() {
+        return this.mode === "receipt_only" || this.mode === "both";
+    }
+
+    get popupTitle() {
+        if (this.mode === "kitchen_only") {
+            return "CETAK TIKET DAPUR (F-05)";
+        }
+        if (this.mode === "receipt_only") {
+            return "CETAK STRUK PEMBAYARAN (F-05)";
+        }
+        return "CETAK TIKET DAPUR & STRUK (F-05)";
+    }
+
+    get printButtonLabel() {
+        if (this.state.activeDoc === "kitchen_ticket") {
+            return "🖨️ Cetak Tiket Dapur";
+        }
+        return "🖨️ Cetak Struk Pembayaran";
     }
 
     get isOnlineOrder() {

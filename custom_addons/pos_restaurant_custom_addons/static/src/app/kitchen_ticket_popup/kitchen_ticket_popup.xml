@@ -7,7 +7,7 @@
             <header class="modal-header d-flex justify-content-between align-items-center bg-dark text-white px-3 py-2 border-bottom">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fa fa-print"></i>
-                    <span class="fw-bold fs-6">CETAK TIKET DAPUR &amp; STRUK (F-05)</span>
+                    <span class="fw-bold fs-6" t-esc="popupTitle"/>
                 </div>
                 <button type="button" class="btn btn-sm text-white" t-on-click="cancel">
                     <i class="fa fa-times"></i>
@@ -16,14 +16,14 @@
 
             <div class="bg-white border-bottom px-3 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <ul class="nav nav-pills nav-sm gap-1">
-                    <li class="nav-item">
+                    <li t-if="showKitchenTab" class="nav-item">
                         <button class="nav-link py-1 px-2 small"
                                 t-att-class="{ active: state.activeDoc === 'kitchen_ticket' }"
                                 t-on-click="() => state.activeDoc = 'kitchen_ticket'">
                             <i class="fa fa-cutlery me-1"></i> Tiket Dapur
                         </button>
                     </li>
-                    <li class="nav-item">
+                    <li t-if="showReceiptTab" class="nav-item">
                         <button class="nav-link py-1 px-2 small"
                                 t-att-class="{ active: state.activeDoc === 'receipt' }"
                                 t-on-click="() => state.activeDoc = 'receipt'">
@@ -212,7 +212,7 @@
                     </button>
                     <button class="btn btn-dark btn-sm px-4 fw-bold"
                             t-att-disabled="state.busy" t-on-click="onPrint">
-                        <t t-esc="props.confirmText"/>
+                        <t t-esc="printButtonLabel"/>
                     </button>
                 </div>
             </footer>
