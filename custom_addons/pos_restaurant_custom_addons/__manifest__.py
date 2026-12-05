@@ -20,6 +20,7 @@
         "views/online_order_views.xml",
         "views/petty_cash_views.xml",
         "views/cash_closing_views.xml",
+        "views/reconciliation_views.xml",
         "views/menus.xml",
         "data/pos_data.xml",
         "data/seed_data.xml",

@@ -119,6 +119,10 @@ class RestaurantCashClosing(models.Model):
         if not closing:
             raise UserError(_("Data penutupan belum disimpan."))
         closing.write({"state": "completed", "closed_at": fields.Datetime.now()})
+        if session.config_id:
+            self.env["restaurant.daily.reconciliation"].sudo().run_reconciliation(
+                session.config_id.id, closing.date
+            )
         return {"successful": True, "closing_id": closing.id}
 
     @api.model

@@ -34,22 +34,21 @@
                     <div class="row g-3 align-items-end">
                         <div class="col-md-5">
                             <label class="form-label fw-bold small text-muted">Cabang Restoran:</label>
-                            <select class="form-select" t-model="state.reconBranch">
-                                <option value="branch_dago">Cabang Dago (Utama) - Selesai Ditutup</option>
-                                <option value="branch_dipatiukur">Cabang Dipatiukur - Selesai Ditutup</option>
-                                <option value="branch_riau">Cabang Riau - Selesai Ditutup</option>
-                                <option value="branch_buahbatu">Cabang Buah Batu - Belum Ditutup</option>
+                            <select class="form-select" t-model="state.reconBranch" t-on-change="onReconFilterChange">
+                                <t t-foreach="state.reconBranches" t-as="br" t-key="br.id">
+                                    <option t-att-value="br.id" t-esc="br.name + (br.is_closed ? ' - Selesai Ditutup' : ' - Belum Ditutup')"/>
+                                </t>
                             </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-bold small text-muted">Tanggal Operasional:</label>
-                            <input type="date" class="form-control" t-model="state.reconDate"/>
+                            <input type="date" class="form-control" t-model="state.reconDate" t-on-change="onReconFilterChange"/>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-bold small text-muted">Batas Toleransi:</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light p-1 small">Rp</span>
-                                <input type="number" class="form-control fw-bold px-2" t-model="state.toleranceLimit"/>
+                                <input type="number" class="form-control fw-bold px-2" t-model="state.toleranceLimit" t-on-change="onReconFilterChange"/>
                             </div>
                         </div>
                     </div>
@@ -139,7 +138,10 @@
                                         <td class="text-end fw-semibold" t-esc="formatRupiah(selectedReconData.cash_deposit)"/>
                                         <td class="text-end fw-bold text-danger" t-esc="formatRupiah(selectedReconData.cash_diff)"/>
                                         <td class="text-center">
-                                            <span class="badge bg-success">Dalam Toleransi</span>
+                                            <span t-if="Math.abs(selectedReconData.cash_diff) > state.toleranceLimit" class="badge bg-warning text-dark">
+                                                Melewati Toleransi
+                                            </span>
+                                            <span t-else="" class="badge bg-success">Dalam Toleransi</span>
                                         </td>
                                     </tr>
                                     <tr>
@@ -185,7 +187,7 @@
                             <div class="d-flex align-items-center gap-3 flex-wrap">
                                 <div>
                                     <small class="text-muted d-block fw-semibold">Status Rekonsiliasi:</small>
-                                    <span t-if="state.isReconVerified" class="badge bg-success fs-6 px-3 py-2">
+                                    <span t-if="selectedReconData.is_verified" class="badge bg-success fs-6 px-3 py-2">
                                         <i class="fa fa-check-circle me-1"></i> Terverifikasi &amp; Disimpan
                                     </span>
                                     <span t-elif="selectedReconData.exceeds_tolerance" class="badge bg-warning text-dark fs-6 px-3 py-2">
@@ -207,9 +209,9 @@
                             <div class="d-flex gap-2 w-100 w-md-auto justify-content-end">
                                 <button type="button"
                                         class="btn px-4 py-2 fw-bold shadow-sm"
-                                        t-att-class="state.isReconVerified ? 'btn-secondary disabled' : 'btn-success'"
+                                        t-att-class="selectedReconData.is_verified ? 'btn-secondary disabled' : 'btn-success'"
                                         t-on-click="confirmReconciliation">
-                                    <t t-if="state.isReconVerified">
+                                    <t t-if="selectedReconData.is_verified">
                                         <i class="fa fa-check-circle me-1"></i> Rekonsiliasi Selesai
                                     </t>
                                     <t t-else="">
@@ -278,16 +280,16 @@
                         <div class="row g-3 align-items-end">
                             <div class="col-md-4">
                                 <label class="form-label fw-bold small text-muted">Cabang Restoran:</label>
-                                <select class="form-select" t-model="state.salesBranch">
-                                    <option value="branch_dago">Cabang Dago (Utama)</option>
-                                    <option value="branch_dipatiukur">Cabang Dipatiukur</option>
-                                    <option value="branch_riau">Cabang Riau</option>
+                                <select class="form-select" t-model="state.salesBranch" t-on-change="onSalesFilterChange">
+                                    <t t-foreach="state.salesBranches" t-as="br" t-key="br.id">
+                                        <option t-att-value="br.id" t-esc="br.name"/>
+                                    </t>
                                     <option value="empty">Cabang Lain (Belum Ada Transaksi)</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label fw-bold small text-muted">Tanggal Kebutuhan:</label>
-                                <input type="date" class="form-control" t-model="state.salesDate"/>
+                                <input type="date" class="form-control" t-model="state.salesDate" t-on-change="onSalesFilterChange"/>
                             </div>
                             <div class="col-md-4">
                                 <div class="alert alert-info py-2 px-3 m-0 small">
@@ -341,7 +343,7 @@
                         <div class="row g-3 align-items-center">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold small text-muted">Periode Penjualan:</label>
-                                <select class="form-select" t-model="state.marketingPeriod">
+                                <select class="form-select" t-model="state.marketingPeriod" t-on-change="onSalesFilterChange">
                                     <option value="today">Hari Ini</option>
                                     <option value="7days">7 Hari Terakhir</option>
                                     <option value="this_month">Bulan Ini</option>
@@ -432,7 +434,7 @@
                             <div class="card p-3 bg-white border rounded-3 shadow-sm text-center">
                                 <small class="text-muted fw-bold">STATUS PENUTUPAN KASIR</small>
                                 <h4 class="fw-bold text-dark m-0 mt-2" t-esc="gmTotals.closedCount + ' / ' + gmTotals.totalBranches + ' Cabang'"/>
-                                <small class="text-success fw-semibold">75% Selesai Ditutup</small>
+                                <small class="text-success fw-semibold" t-esc="(gmTotals.closedPct || 0) + '% Selesai Ditutup'"/>
                             </div>
                         </div>
                     </div>

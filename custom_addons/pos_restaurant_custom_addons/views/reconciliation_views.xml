@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_restaurant_daily_reconciliation_tree" model="ir.ui.view">
+        <field name="name">restaurant.daily.reconciliation.tree</field>
+        <field name="model">restaurant.daily.reconciliation</field>
+        <field name="arch" type="xml">
+            <tree string="Rekonsiliasi Harian Cabang" decoration-danger="exceeds_tolerance" decoration-success="state == 'matched'" decoration-warning="state == 'within_tolerance'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="config_id"/>
+                <field name="cash_sales_system"/>
+                <field name="cash_physical"/>
+                <field name="non_cash_sales_system"/>
+                <field name="edc_settlement"/>
+                <field name="total_diff"/>
+                <field name="tolerance_limit"/>
+                <field name="exceeds_tolerance" widget="boolean_toggle"/>
+                <field name="state" widget="badge" decoration-danger="state == 'exceeds'" decoration-success="state == 'matched'" decoration-warning="state == 'within_tolerance'" decoration-muted="state == 'not_closed'"/>
+                <field name="is_verified"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_restaurant_daily_reconciliation_form" model="ir.ui.view">
+        <field name="name">restaurant.daily.reconciliation.form</field>
+        <field name="model">restaurant.daily.reconciliation</field>
+        <field name="arch" type="xml">
+            <form string="Detail Rekonsiliasi Harian">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Informasi Cabang">
+                            <field name="name" readonly="1"/>
+                            <field name="config_id"/>
+                            <field name="date"/>
+                            <field name="closing_id"/>
+                            <field name="tolerance_limit"/>
+                        </group>
+                        <group string="Verifikasi Finance">
+                            <field name="exceeds_tolerance" readonly="1"/>
+                            <field name="total_diff" readonly="1"/>
+                            <field name="is_verified"/>
+                            <field name="verified_by" readonly="1"/>
+                            <field name="verified_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Rekonsiliasi Tunai">
+                            <field name="cash_sales_system"/>
+                            <field name="cash_physical"/>
+                            <field name="cash_deposit"/>
+                            <field name="cash_diff" readonly="1"/>
+                        </group>
+                        <group string="Rekonsiliasi Non-Tunai (EDC/QRIS)">
+                            <field name="non_cash_sales_system"/>
+                            <field name="edc_settlement"/>
+                            <field name="bank_mutation"/>
+                            <field name="non_cash_diff" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Catatan">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+</odoo>
