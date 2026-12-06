@@ -5,12 +5,17 @@
         
         <xpath expr="//div[hasclass('total-orders')]" position="after">
             <div class="d-flex align-items-center ms-auto gap-2">
-                <div class="border rounded px-3 py-1 bg-light text-dark small fw-semibold">
+                <div t-if="restaurantAccess.can_access_petty_cash"
+                     class="border rounded px-3 py-1 bg-light text-dark small fw-semibold">
                     <i class="fa fa-money text-secondary me-1"></i>
                     <span>Kas Kecil: </span>
                     <strong class="text-dark" t-esc="pettyCashTotalFormatted"/>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-dark fw-semibold" t-on-click="openDailyReport" title="Buka Laporan Harian Cabang">
+                <button t-if="restaurantAccess.can_access_daily_report"
+                        type="button"
+                        class="btn btn-sm btn-outline-dark fw-semibold"
+                        t-on-click="openDailyReport"
+                        title="Buka Laporan Harian Cabang">
                     <i class="fa fa-file-text-o me-1"></i> Laporan Harian
                 </button>
             </div>

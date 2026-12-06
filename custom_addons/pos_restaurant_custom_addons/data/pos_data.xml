@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- F-02: data dasar POS restoran (menu, meja, mata uang). Menu mengikuti daftar menu Roasted Bar Group. -->
+    <data noupdate="1">
+        <!-- Kategori POS -->
+        <record id="pos_cat_ala_carte" model="pos.category">
+            <field name="name">Ala Carte</field>
+        </record>
+        <record id="pos_cat_combo" model="pos.category">
+            <field name="name">Combo</field>
+        </record>
+        <record id="pos_cat_best_deal" model="pos.category">
+            <field name="name">Best Deal</field>
+        </record>
+        <record id="pos_cat_lada_garam" model="pos.category">
+            <field name="name">Lada Garam Series</field>
+        </record>
+        <record id="pos_cat_texas_lava" model="pos.category">
+            <field name="name">Texas Lava Sauce Series</field>
+        </record>
+        <record id="pos_cat_haochi" model="pos.category">
+            <field name="name">Hao Chi Sauce Series</field>
+        </record>
+        <record id="pos_cat_extra" model="pos.category">
+            <field name="name">Extra</field>
+        </record>
+
+        <!-- Menu -->
+        <record id="product_ala_carte_01" model="product.template">
+            <field name="name">Half Chicken</field>
+            <field name="list_price">60000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_ala_carte')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_ala_carte_02" model="product.template">
+            <field name="name">Whole Chicken</field>
+            <field name="list_price">115000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_ala_carte')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_ala_carte_03" model="product.template">
+            <field name="name">Quarter Chicken</field>
+            <field name="list_price">45000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_ala_carte')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_04" model="product.template">
+            <field name="name">Quarter Chicken Rice</field>
+            <field name="list_price">48000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_05" model="product.template">
+            <field name="name">Quarter Chicken Butter Rice</field>
+            <field name="list_price">49000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_06" model="product.template">
+            <field name="name">Quarter Chicken French Fries</field>
+            <field name="list_price">53000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_07" model="product.template">
+            <field name="name">Half Chicken Rice</field>
+            <field name="list_price">62000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_08" model="product.template">
+            <field name="name">Half Chicken Butter Rice</field>
+            <field name="list_price">63000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_combo_09" model="product.template">
+            <field name="name">Half Chicken French Fries</field>
+            <field name="list_price">72000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_combo')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_best_deal_10" model="product.template">
+            <field name="name">Paket Berdua Quarter Rice</field>
+            <field name="list_price">80000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_best_deal')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_best_deal_11" model="product.template">
+            <field name="name">Paket Berdua Quarter Butter Rice</field>
+            <field name="list_price">85000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_best_deal')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_best_deal_12" model="product.template">
+            <field name="name">Paket Family Combo</field>
+            <field name="list_price">130000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_best_deal')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_lada_garam_13" model="product.template">
+            <field name="name">Quarter Chicken Lada Garam Rice</field>
+            <field name="list_price">50000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_lada_garam')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_lada_garam_14" model="product.template">
+            <field name="name">Quarter Chicken Lada Garam Butter Rice</field>
+            <field name="list_price">51000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_lada_garam')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_lada_garam_15" model="product.template">
+            <field name="name">Half Chicken Lada Garam Rice</field>
+            <field name="list_price">67000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_lada_garam')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_lada_garam_16" model="product.template">
+            <field name="name">Half Chicken Lada Garam Butter Rice</field>
+            <field name="list_price">69000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_lada_garam')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_17" model="product.template">
+            <field name="name">Quarter Texas Lava Chicken</field>
+            <field name="list_price">45000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_18" model="product.template">
+            <field name="name">Quarter Chicken Texas Lava Rice</field>
+            <field name="list_price">45000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_19" model="product.template">
+            <field name="name">Half Chicken Texas Lava Chicken</field>
+            <field name="list_price">63000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_20" model="product.template">
+            <field name="name">Quarter Chicken Texas Lava Butter Rice</field>
+            <field name="list_price">50000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_21" model="product.template">
+            <field name="name">Quarter Chicken Texas Lava French Fries</field>
+            <field name="list_price">54000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_22" model="product.template">
+            <field name="name">Half Chicken Texas Lava Rice</field>
+            <field name="list_price">67000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_23" model="product.template">
+            <field name="name">Half Chicken Texas Lava Butter Rice</field>
+            <field name="list_price">69000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_texas_lava_24" model="product.template">
+            <field name="name">Half Chicken Texas Lava French Fries</field>
+            <field name="list_price">72000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_texas_lava')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_25" model="product.template">
+            <field name="name">Quarter Chicken Haochi Rice</field>
+            <field name="list_price">49000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_26" model="product.template">
+            <field name="name">Quarter Chicken Haochi Butter Rice</field>
+            <field name="list_price">50000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_27" model="product.template">
+            <field name="name">Quarter Chicken Haochi Bomb Rice</field>
+            <field name="list_price">51000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_28" model="product.template">
+            <field name="name">Quarter Chicken Haochi French Fries</field>
+            <field name="list_price">54000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_29" model="product.template">
+            <field name="name">Half Chicken Haochi Rice</field>
+            <field name="list_price">65000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_30" model="product.template">
+            <field name="name">Half Chicken Haochi Butter Rice</field>
+            <field name="list_price">67000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_31" model="product.template">
+            <field name="name">Half Chicken Haochi Bomb Rice</field>
+            <field name="list_price">68000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_haochi_32" model="product.template">
+            <field name="name">Half Chicken Haochi French Fries</field>
+            <field name="list_price">73000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_haochi')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_extra_33" model="product.template">
+            <field name="name">French Fries Large</field>
+            <field name="list_price">29000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_extra')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_extra_34" model="product.template">
+            <field name="name">Extra Sauce</field>
+            <field name="list_price">11000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_extra')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_extra_35" model="product.template">
+            <field name="name">Extra Rice</field>
+            <field name="list_price">11000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_extra')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+        <record id="product_extra_36" model="product.template">
+            <field name="name">Extra Butter Rice</field>
+            <field name="list_price">12000</field>
+            <field name="detailed_type">consu</field>
+            <field name="available_in_pos" eval="True"/>
+            <field name="pos_categ_ids" eval="[(6, 0, [ref('pos_cat_extra')])]"/>
+            <field name="taxes_id" eval="[(5, 0, 0)]"/>
+        </record>
+
+        <!-- F-03: metode pembayaran non-tunai (QRIS, Kartu Debit) -->
+        <function model="pos.payment.method" name="_setup_edc_methods"/>
+
+        <!-- Meja pada lantai restoran bawaan -->
+        <record id="table_2" model="restaurant.table">
+            <field name="name">2</field>
+            <field name="floor_id" search="[]"/>
+            <field name="shape">square</field>
+            <field name="seats">4</field>
+            <field name="position_h">300</field>
+            <field name="position_v">100</field>
+            <field name="width">100</field>
+            <field name="height">100</field>
+        </record>
+        <record id="table_3" model="restaurant.table">
+            <field name="name">3</field>
+            <field name="floor_id" search="[]"/>
+            <field name="shape">square</field>
+            <field name="seats">4</field>
+            <field name="position_h">500</field>
+            <field name="position_v">100</field>
+            <field name="width">100</field>
+            <field name="height">100</field>
+        </record>
+        <record id="table_4" model="restaurant.table">
+            <field name="name">4</field>
+            <field name="floor_id" search="[]"/>
+            <field name="shape">square</field>
+            <field name="seats">4</field>
+            <field name="position_h">100</field>
+            <field name="position_v">300</field>
+            <field name="width">100</field>
+            <field name="height">100</field>
+        </record>
+        <record id="table_5" model="restaurant.table">
+            <field name="name">5</field>
+            <field name="floor_id" search="[]"/>
+            <field name="shape">square</field>
+            <field name="seats">4</field>
+            <field name="position_h">300</field>
+            <field name="position_v">300</field>
+            <field name="width">100</field>
+            <field name="height">100</field>
+        </record>
+        <record id="table_6" model="restaurant.table">
+            <field name="name">6</field>
+            <field name="floor_id" search="[]"/>
+            <field name="shape">square</field>
+            <field name="seats">4</field>
+            <field name="position_h">500</field>
+            <field name="position_v">300</field>
+            <field name="width">100</field>
+            <field name="height">100</field>
+        </record>
+    </data>
+
+    <!-- Nonaktifkan POS bawaan 'Shop' & jadikan menu/kategori pos_data.xml sebagai default POS -->
+    <data noupdate="0">
+        <function model="pos.payment.method" name="_archive_default_shop"/>
+        <function model="pos.payment.method" name="_apply_default_pos_data"/>
+    </data>
+</odoo>

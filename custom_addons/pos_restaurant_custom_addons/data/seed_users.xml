@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Kru Dapur (Kasir) — username: kasir, password: kasir789 -->
+        <record id="user_role_kasir" model="res.users">
+            <field name="name">Kru Dapur (Kasir)</field>
+            <field name="login">kasir</field>
+            <field name="password">kasir789</field>
+            <field name="email">kasir@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('point_of_sale.group_pos_user'), ref('pos_restaurant_custom_addons.group_online_order_user')])]"/>
+        </record>
+
+        <!-- 2. Kepala Toko — username: kepala_toko, password: kepala_toko789 -->
+        <record id="user_role_kepala_toko" model="res.users">
+            <field name="name">Kepala Toko</field>
+            <field name="login">kepala_toko</field>
+            <field name="password">kepala_toko789</field>
+            <field name="email">kepala_toko@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('point_of_sale.group_pos_manager'), ref('pos_restaurant_custom_addons.group_restaurant_kepala_toko')])]"/>
+        </record>
+
+        <!-- 3. Finance — username: finance, password: finance789 -->
+        <record id="user_role_finance" model="res.users">
+            <field name="name">Finance</field>
+            <field name="login">finance</field>
+            <field name="password">finance789</field>
+            <field name="email">finance@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('pos_restaurant_custom_addons.group_restaurant_finance')])]"/>
+        </record>
+
+        <!-- 4. General Manager — username: gm, password: gm789 -->
+        <record id="user_role_gm" model="res.users">
+            <field name="name">General Manager</field>
+            <field name="login">gm</field>
+            <field name="password">gm789</field>
+            <field name="email">gm@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('pos_restaurant_custom_addons.group_restaurant_gm')])]"/>
+        </record>
+
+        <!-- 5. Purchasing — username: purchasing, password: purchasing789 -->
+        <record id="user_role_purchasing" model="res.users">
+            <field name="name">Purchasing</field>
+            <field name="login">purchasing</field>
+            <field name="password">purchasing789</field>
+            <field name="email">purchasing@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('pos_restaurant_custom_addons.group_restaurant_purchasing')])]"/>
+        </record>
+
+        <!-- 6. Marketing Manager — username: marketing, password: marketing789 -->
+        <record id="user_role_marketing" model="res.users">
+            <field name="name">Marketing Manager</field>
+            <field name="login">marketing</field>
+            <field name="password">marketing789</field>
+            <field name="email">marketing@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('pos_restaurant_custom_addons.group_restaurant_marketing')])]"/>
+        </record>
+
+        <!-- 7. Admin Sistem Restoran — username: admin_pos, password: admin_pos789 -->
+        <record id="user_role_admin_pos" model="res.users">
+            <field name="name">Admin Sistem Restoran</field>
+            <field name="login">admin_pos</field>
+            <field name="password">admin_pos789</field>
+            <field name="email">admin_pos@roastedbargroup.local</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('point_of_sale.group_pos_manager'), ref('pos_restaurant_custom_addons.group_online_order_manager')])]"/>
+        </record>
+    </data>
+</odoo>

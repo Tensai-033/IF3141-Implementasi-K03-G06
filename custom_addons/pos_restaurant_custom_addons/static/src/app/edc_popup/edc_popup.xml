@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="pos_restaurant_custom_addons.EdcPopup">
+        <div class="popup edc-popup" style="max-width: 420px; width: 92%;">
+            <header class="modal-header bg-dark text-white px-3 py-2">
+                <span class="fw-bold">Pembayaran <t t-esc="props.methodName"/> (Simulasi EDC)</span>
+            </header>
+            <main class="modal-body p-3">
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Nominal</span>
+                    <strong t-esc="props.amountText"/>
+                </div>
+                <label class="form-label small">ID Referensi Transaksi</label>
+                <input type="text" class="form-control mb-2" t-model="state.reference"/>
+                <div t-if="state.error" class="text-danger small" t-esc="state.error"/>
+                <div class="text-muted small mt-2">
+                    Pilih hasil respons EDC. Jika gagal, pembayaran tidak dicatat dan kasir dapat mengulang atau memilih metode lain.
+                </div>
+            </main>
+            <footer class="footer modal-footer d-flex justify-content-between px-3 py-2">
+                <button class="btn btn-secondary" t-on-click="cancel">Batal</button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-danger edc-fail" t-on-click="() => this.respond(false)">Gagal</button>
+                    <button class="btn btn-success edc-success" t-on-click="() => this.respond(true)">Berhasil</button>
+                </div>
+            </footer>
+        </div>
+    </t>
+</templates>

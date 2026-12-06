@@ -39,6 +39,10 @@ export const pettyCashStore = reactive({
         return this.records.reduce((total, r) => total + r.amount, 0);
     },
 
+    replaceRecords(records) {
+        this.records = records || [];
+    },
+
     /**
      * Langkah 5: Menyimpan catatan petty cash beserta ID pengguna dan waktu
      * Langkah 6: Masuk ke laporan harian cabang secara otomatis

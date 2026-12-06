@@ -2,7 +2,7 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="pos_restaurant_custom_addons.OnlineOrdersPopup">
-        <div class="popup online-orders-popup modal-dialog-scrollable" style="max-width: 760px; width: 92%;">
+        <div class="popup online-orders-popup modal-dialog-scrollable" style="max-width: 820px; width: 95%;">
             <header class="modal-header d-flex justify-content-between align-items-center bg-light border-bottom px-4 py-3">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fa fa-motorcycle text-primary fs-3"></i>
@@ -11,35 +11,105 @@
                         <t t-esc="store.pendingCount"/> Baru
                     </span>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="cancel">
-                    <i class="fa fa-times"></i>
-                </button>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-primary" t-att-disabled="state.busy"
+                            t-on-click="() => this.onSimulateDummy(false)"
+                            title="Simulasi Webhook Pesanan Masuk">
+                        <i class="fa fa-plus me-1"></i> Simulasi Order Dummy
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning text-dark" t-att-disabled="state.busy"
+                            t-on-click="() => this.onSimulateDummy(true)"
+                            title="Simulasi Pesanan dengan Menu Tidak Valid">
+                        <i class="fa fa-exclamation-triangle me-1"></i> Simulasi Error Menu
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="cancel">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
             </header>
 
-            <main class="modal-body p-4 overflow-auto" style="max-height: 65vh;">
-                
-                <div t-if="store.pendingCount === 0" class="text-center py-5">
-                    <i class="fa fa-check-circle text-success" style="font-size: 64px;"></i>
-                    <h5 class="mt-3 fw-bold text-dark">Semua Pesanan Online Sudah Diproses</h5>
-                    <p class="text-muted">Menunggu pesanan online baru dari aplikasi Sheepo, Grob, atau Gejok...</p>
+            <div class="bg-white border-bottom px-4 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <ul class="nav nav-pills gap-2">
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3"
+                                t-att-class="{ active: state.activeTab === 'pending' }"
+                                t-on-click="() => state.activeTab = 'pending'">
+                            Pesanan Masuk
+                            <span class="badge bg-danger ms-1" t-esc="store.pendingCount"/>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3"
+                                t-att-class="{ active: state.activeTab === 'active' }"
+                                t-on-click="() => state.activeTab = 'active'">
+                            Sedang Diproses
+                            <span class="badge bg-primary ms-1" t-esc="store.activeCount"/>
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link py-1 px-3"
+                                t-att-class="{ active: state.activeTab === 'history' }"
+                                t-on-click="() => state.activeTab = 'history'">
+                            Riwayat &amp; Gagal
+                            <span class="badge bg-secondary ms-1" t-esc="store.historyOrders.length"/>
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="form-check form-switch small m-0">
+                    <input class="form-check-input" type="checkbox" id="simSyncFailSwitch"
+                           t-att-checked="store.simulateSyncFailure"
+                           t-on-change="toggleSimulateSyncFailure"/>
+                    <label class="form-check-label text-muted" for="simSyncFailSwitch">
+                        Simulasi Gagal Kirim Status Platform
+                    </label>
+                </div>
+            </div>
+
+            <main class="modal-body p-4 overflow-auto" style="max-height: 62vh;">
+
+                <div t-if="displayedOrders.length === 0" class="text-center py-5">
+                    <i class="fa fa-check-circle text-success" style="font-size: 56px;"></i>
+                    <h5 class="mt-3 fw-bold text-dark">Tidak Ada Pesanan pada Tab Ini</h5>
+                    <p class="text-muted">Gunakan tombol "Simulasi Order Dummy" di kanan atas untuk menguji webhook masuk.</p>
                 </div>
 
                 <div t-else="" class="d-flex flex-column gap-3">
-                    <t t-foreach="store.pendingOrders" t-as="order" t-key="order.id">
+                    <t t-foreach="displayedOrders" t-as="order" t-key="order.id">
                         <div class="card shadow-sm border rounded-3 p-3">
-                            
-                            <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2">
+
+                            <div class="d-flex justify-content-between align-items-start border-bottom pb-2 mb-2 flex-wrap gap-2">
                                 <div>
-                                    
                                     <span class="badge fs-6 me-2 px-3 py-1 fw-bold"
                                           t-att-class="getPlatformBadge(order.platform).class">
                                         <i class="fa fa-shopping-bag me-1"></i>
                                         <t t-esc="getPlatformBadge(order.platform).label"/>
                                     </span>
-                                    <span class="badge bg-dark fs-6 me-2" t-esc="'#' + order.id"/>
+                                    <span class="badge bg-dark fs-6 me-2" t-esc="'#' + order.name"/>
                                     <strong class="fs-5" t-esc="order.customer_name"/>
                                     <small class="text-muted ms-1" t-esc="'(' + order.customer_phone + ')'"/>
                                 </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge px-2 py-1"
+                                          t-att-class="getStatusBadge(order.status).class"
+                                          t-esc="getStatusBadge(order.status).label"/>
+                                    <span t-if="order.sync_status === 'sync_failed'"
+                                          class="badge bg-warning text-dark">
+                                        <i class="fa fa-exclamation-circle me-1"></i> Gagal Sinkron Platform
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div t-if="order.status === 'failed'" class="alert alert-danger py-2 px-3 mb-2 small">
+                                <i class="fa fa-bell me-1"></i>
+                                <strong>Pemberitahuan Kepala Toko:</strong> Pesanan gagal diproses setelah
+                                <t t-esc="order.retry_count"/>x percobaan.
+                                <span t-if="order.last_error">Alasan: <t t-esc="order.last_error"/></span>
+                            </div>
+                            <div t-elif="order.last_error" class="alert alert-warning py-2 px-3 mb-2 small">
+                                <i class="fa fa-refresh me-1"></i>
+                                <strong>Percobaan Ulang (<t t-esc="order.retry_count"/>/5):</strong>
+                                <t t-esc="order.last_error"/>
                             </div>
 
                             <div class="d-flex justify-content-between align-items-center bg-danger-subtle text-danger border border-danger-subtle rounded-2 px-3 py-2 mb-2">
@@ -49,7 +119,7 @@
                                 </div>
                                 <div class="d-flex align-items-center">
                                     <i class="fa fa-hourglass-half me-2 fs-5"></i>
-                                    <span class="fw-bold me-2">Harus Selesai Sebelum:</span>
+                                    <span class="fw-bold me-2">Target Selesai:</span>
                                     <span class="badge bg-danger text-white fs-6 px-2 py-1 fw-bold" t-esc="order.ready_by"/>
                                 </div>
                             </div>
@@ -69,15 +139,21 @@
                                 <strong>Catatan:</strong> <t t-esc="order.notes"/>
                             </div>
 
-                            <div class="table-responsive mb-2">
+                            <div t-if="order.items and order.items.length > 0" class="table-responsive mb-2">
                                 <table class="table table-sm table-borderless m-0">
                                     <tbody>
-                                        <t t-foreach="order.items" t-as="item" t-key="item.name">
+                                        <t t-foreach="order.items" t-as="item" t-key="item.id || item.name">
                                             <tr>
                                                 <td style="width: 10%;">
                                                     <span class="badge bg-light text-dark border fw-bold" t-esc="item.qty + 'x'"/>
                                                 </td>
-                                                <td><span class="fw-semibold" t-esc="item.name"/></td>
+                                                <td>
+                                                    <span class="fw-semibold" t-esc="item.name"/>
+                                                    <div t-if="item.sauce_variant or item.portion_note" class="small text-muted">
+                                                        <span t-if="item.sauce_variant" class="me-2">Saus: <t t-esc="item.sauce_variant"/></span>
+                                                        <span t-if="item.portion_note">Porsi: <t t-esc="item.portion_note"/></span>
+                                                    </div>
+                                                </td>
                                                 <td class="text-end text-muted" style="width: 30%;" t-esc="formatRupiah(item.price * item.qty)"/>
                                             </tr>
                                         </t>
@@ -85,8 +161,7 @@
                                 </table>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-end pt-2 border-top">
-                                
+                            <div class="d-flex justify-content-between align-items-end pt-2 border-top flex-wrap gap-2">
                                 <div class="d-flex flex-column" style="min-width: 240px;">
                                     <div t-if="order.discount_amount" class="d-flex justify-content-between small text-muted">
                                         <span>Subtotal:</span>
@@ -102,12 +177,50 @@
                                     </div>
                                 </div>
 
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-outline-danger btn-sm px-3" t-on-click="() => this.onReject(order)">
-                                        <i class="fa fa-times me-1"></i> Tolak Pesanan
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <t t-if="order.status === 'pending'">
+                                        <button class="btn btn-outline-danger btn-sm px-3" t-att-disabled="state.busy"
+                                                t-on-click="() => this.onReject(order)">
+                                            <i class="fa fa-times me-1"></i> Tolak Pesanan
+                                        </button>
+                                        <button class="btn btn-success btn-sm px-4 fw-bold" t-att-disabled="state.busy"
+                                                t-on-click="() => this.onAccept(order)">
+                                            <i class="fa fa-check me-1"></i> Terima Pesanan
+                                        </button>
+                                    </t>
+
+                                    <t t-if="order.status === 'accepted'">
+                                        <button class="btn btn-primary btn-sm px-3 fw-bold" t-att-disabled="state.busy"
+                                                t-on-click="() => this.onAdvanceStatus(order, 'cooking', 'Dimasak')">
+                                            <i class="fa fa-fire me-1"></i> Mulai Masak
+                                        </button>
+                                    </t>
+
+                                    <t t-if="order.status === 'cooking'">
+                                        <button class="btn btn-warning btn-sm px-3 fw-bold text-dark" t-att-disabled="state.busy"
+                                                t-on-click="() => this.onAdvanceStatus(order, 'ready', 'Siap Diambil')">
+                                            <i class="fa fa-bell me-1"></i> Siap Diambil
+                                        </button>
+                                    </t>
+
+                                    <t t-if="order.status === 'ready'">
+                                        <button class="btn btn-success btn-sm px-3 fw-bold" t-att-disabled="state.busy"
+                                                t-on-click="() => this.onAdvanceStatus(order, 'done', 'Selesai')">
+                                            <i class="fa fa-check-circle me-1"></i> Serahkan &amp; Selesai
+                                        </button>
+                                    </t>
+
+                                    <button t-if="['accepted', 'cooking', 'ready', 'done'].includes(order.status)"
+                                            class="btn btn-outline-dark btn-sm px-3"
+                                            t-on-click="() => this.onPrintDocuments(order)">
+                                        <i class="fa fa-print me-1"></i> Tiket &amp; Struk
                                     </button>
-                                    <button class="btn btn-success btn-sm px-4 fw-bold" t-on-click="() => this.onAccept(order)">
-                                        <i class="fa fa-check me-1"></i> Terima Pesanan
+
+                                    <button t-if="order.sync_status === 'sync_failed'"
+                                            class="btn btn-warning btn-sm px-3 text-dark"
+                                            t-att-disabled="state.busy"
+                                            t-on-click="() => this.onRetrySync(order)">
+                                        <i class="fa fa-refresh me-1"></i> Kirim Ulang Status
                                     </button>
                                 </div>
                             </div>

@@ -19,10 +19,11 @@ patch(ActionpadWidget.prototype, {
             return;
         }
 
-        // Tampilkan modal layar Kitchen Ticket (Monokrom)
+        // Tampilkan modal layar Kitchen Ticket saja (Struk Pembayaran hanya muncul saat Payment)
         const { confirmed } = await this.popup.add(KitchenTicketPopup, {
             order: order,
             pos: this.pos,
+            mode: "kitchen_only",
         });
 
         // Jika kasir menekan tombol "Cetak Tiket Dapur"

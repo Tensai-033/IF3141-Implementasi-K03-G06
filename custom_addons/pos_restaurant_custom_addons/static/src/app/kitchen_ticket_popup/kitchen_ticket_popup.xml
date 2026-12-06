@@ -2,22 +2,66 @@
 <templates id="template" xml:space="preserve">
 
     <t t-name="pos_restaurant_custom_addons.KitchenTicketPopup">
-        <div class="popup kitchen-ticket-popup modal-dialog-scrollable" style="max-width: 480px; width: 90%;">
-            
+        <div class="popup kitchen-ticket-popup modal-dialog-scrollable" style="max-width: 520px; width: 92%;">
+
             <header class="modal-header d-flex justify-content-between align-items-center bg-dark text-white px-3 py-2 border-bottom">
                 <div class="d-flex align-items-center gap-2">
-                    <i class="fa fa-cutlery"></i>
-                    <span class="fw-bold fs-6">KITCHEN ORDER TICKET</span>
+                    <i class="fa fa-print"></i>
+                    <span class="fw-bold fs-6" t-esc="popupTitle"/>
                 </div>
                 <button type="button" class="btn btn-sm text-white" t-on-click="cancel">
                     <i class="fa fa-times"></i>
                 </button>
             </header>
 
-            <main class="modal-body p-3 overflow-auto bg-light" style="max-height: 70vh;">
-                <div class="kitchen-ticket-receipt p-3 bg-white border border-dark rounded-1 shadow-sm text-dark" 
+            <div class="bg-white border-bottom px-3 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <ul class="nav nav-pills nav-sm gap-1">
+                    <li t-if="showKitchenTab" class="nav-item">
+                        <button class="nav-link py-1 px-2 small"
+                                t-att-class="{ active: state.activeDoc === 'kitchen_ticket' }"
+                                t-on-click="() => state.activeDoc = 'kitchen_ticket'">
+                            <i class="fa fa-cutlery me-1"></i> Tiket Dapur
+                        </button>
+                    </li>
+                    <li t-if="showReceiptTab" class="nav-item">
+                        <button class="nav-link py-1 px-2 small"
+                                t-att-class="{ active: state.activeDoc === 'receipt' }"
+                                t-on-click="() => state.activeDoc = 'receipt'">
+                            <i class="fa fa-file-text-o me-1"></i> Struk Pembayaran
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 small">
+                    <select class="form-select form-select-sm py-0" style="width: auto;"
+                            t-model="state.connectionType">
+                        <option value="lan">LAN</option>
+                        <option value="bluetooth">Bluetooth</option>
+                    </select>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input" type="checkbox" id="printerConnectedSwitch"
+                               t-att-checked="state.printerConnected"
+                               t-on-change="togglePrinterConnection"/>
+                        <label class="form-check-label" for="printerConnectedSwitch"
+                               t-att-class="state.printerConnected ? 'text-success fw-semibold' : 'text-danger fw-semibold'">
+                            <t t-esc="state.printerConnected ? 'Printer Aktif' : 'Printer Terputus'"/>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <main class="modal-body p-3 overflow-auto bg-light" style="max-height: 65vh;">
+                <div t-if="state.printFailed" class="alert alert-danger py-2 px-3 mb-2 small">
+                    <i class="fa fa-exclamation-triangle me-1"></i>
+                    <strong>Pencetakan Gagal:</strong> <t t-esc="state.lastError"/>
+                    <div>Aktifkan kembali koneksi printer lalu tekan tombol <strong>Cetak Ulang</strong>.</div>
+                </div>
+
+                <!-- PREVIEW TIKET DAPUR -->
+                <div t-if="state.activeDoc === 'kitchen_ticket'"
+                     class="kitchen-ticket-receipt p-3 bg-white border border-dark rounded-1 shadow-sm text-dark"
                      style="font-family: 'Courier New', Courier, monospace; font-size: 14px; line-height: 1.4;">
-                    
+
                     <div class="text-center mb-2">
                         <div class="fw-bold fs-5 text-uppercase">TIKET DAPUR (KITCHEN)</div>
                         <div class="small text-muted">*** PESANAN BARU RESTORAN ***</div>
@@ -27,7 +71,7 @@
                     <div class="mb-2">
                         <div class="d-flex justify-content-between">
                             <span>NO. ORDER:</span>
-                            <strong t-esc="order.name"/>
+                            <strong t-esc="orderRef"/>
                         </div>
                         <div class="d-flex justify-content-between">
                             <span>LOKASI/MEJA:</span>
@@ -37,7 +81,7 @@
                             <span>PELANGGAN:</span>
                             <strong t-esc="customerName"/>
                         </div>
-                        <div class="d-flex justify-content-between">
+                        <div t-if="!isOnlineOrder" class="d-flex justify-content-between">
                             <span>JUMLAH TAMU:</span>
                             <span t-esc="guestCount + ' Orang'"/>
                         </div>
@@ -66,10 +110,12 @@
                                     <span class="fw-bold" style="width: 15%;" t-esc="item.qty + 'x'"/>
                                     <strong style="width: 85%;" t-esc="item.name"/>
                                 </div>
-                                
+                                <div t-if="item.sauce_variant" class="ms-3 mt-1 small">
+                                    <strong>SAUS: </strong><span t-esc="item.sauce_variant"/>
+                                </div>
                                 <div t-if="item.note" class="ms-3 mt-1 p-1 bg-light border border-dark rounded-1" style="font-size: 13px;">
                                     <i class="fa fa-pencil me-1"></i>
-                                    <strong>NOTE: </strong><span class="fst-italic" t-esc="item.note"/>
+                                    <strong>PORSI/NOTE: </strong><span class="fst-italic" t-esc="item.note"/>
                                 </div>
                             </div>
                         </t>
@@ -86,15 +132,89 @@
                         <div>--- SEGERA DISIAPKAN OLEH DAPUR ---</div>
                     </div>
                 </div>
+
+                <!-- PREVIEW STRUK PEMBAYARAN -->
+                <div t-else=""
+                     class="kitchen-ticket-receipt p-3 bg-white border border-dark rounded-1 shadow-sm text-dark"
+                     style="font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.45;">
+
+                    <div class="text-center mb-2">
+                        <div class="fw-bold fs-5 text-uppercase">ROASTED BAR GROUP</div>
+                        <div class="small text-muted">Struk Pembayaran Resmi</div>
+                        <div class="border-top border-dark border-2 my-1"></div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>NO. ORDER:</span>
+                            <strong t-esc="orderRef"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>WAKTU:</span>
+                            <span t-esc="timeStr"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>KANAL / MEJA:</span>
+                            <span t-esc="tableName"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>METODE BAYAR:</span>
+                            <strong t-esc="paymentMethod"/>
+                        </div>
+                    </div>
+
+                    <div class="border-top border-dark border-dashed my-2" style="border-top-style: dashed !important;"></div>
+
+                    <div class="item-list mb-2">
+                        <t t-foreach="orderLines" t-as="item" t-key="item.id">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span><t t-esc="item.qty"/>x <t t-esc="item.name"/></span>
+                                <span t-esc="formatRupiah(item.subtotal)"/>
+                            </div>
+                        </t>
+                    </div>
+
+                    <div class="border-top border-dark border-dashed my-2" style="border-top-style: dashed !important;"></div>
+
+                    <div class="d-flex justify-content-between">
+                        <span>Subtotal:</span>
+                        <span t-esc="formatRupiah(subtotalAmount)"/>
+                    </div>
+                    <div t-if="discountAmount > 0" class="d-flex justify-content-between">
+                        <span>Diskon Promo:</span>
+                        <span t-esc="'- ' + formatRupiah(discountAmount)"/>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Pajak Restoran (10%):</span>
+                        <span t-esc="formatRupiah(taxAmount)"/>
+                    </div>
+                    <div class="border-top border-dark border-1 my-1"></div>
+                    <div class="d-flex justify-content-between fw-bold fs-6">
+                        <span>TOTAL BAYAR:</span>
+                        <span t-esc="formatRupiah(totalAmount)"/>
+                    </div>
+
+                    <div class="border-top border-dark border-2 my-2"></div>
+                    <div class="text-center small text-muted">
+                        <div>Terima kasih atas kunjungan Anda</div>
+                    </div>
+                </div>
             </main>
 
             <footer class="modal-footer bg-light border-top px-3 py-2 d-flex justify-content-between">
                 <button class="btn btn-outline-dark btn-sm px-3" t-on-click="cancel">
                     <t t-esc="props.closePopup"/>
                 </button>
-                <button class="btn btn-dark btn-sm px-4 fw-bold" t-on-click="onPrint">
-                    <t t-esc="props.confirmText"/>
-                </button>
+                <div class="d-flex gap-2">
+                    <button t-if="state.printFailed" class="btn btn-warning btn-sm px-3 fw-bold text-dark"
+                            t-att-disabled="state.busy" t-on-click="onReprint">
+                        <i class="fa fa-refresh me-1"></i> Cetak Ulang
+                    </button>
+                    <button class="btn btn-dark btn-sm px-4 fw-bold"
+                            t-att-disabled="state.busy" t-on-click="onPrint">
+                        <t t-esc="printButtonLabel"/>
+                    </button>
+                </div>
             </footer>
         </div>
     </t>

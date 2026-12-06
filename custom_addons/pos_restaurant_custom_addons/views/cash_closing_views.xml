@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_restaurant_cash_closing_tree" model="ir.ui.view">
+        <field name="name">restaurant.cash.closing.tree</field>
+        <field name="model">restaurant.cash.closing</field>
+        <field name="arch" type="xml">
+            <tree string="Penutupan Kasir">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="session_id"/>
+                <field name="config_id"/>
+                <field name="counted_cash" sum="Total Kas Fisik"/>
+                <field name="closed_by"/>
+                <field name="state" widget="badge" decoration-warning="state == 'pending'" decoration-success="state == 'completed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_restaurant_cash_closing_form" model="ir.ui.view">
+        <field name="name">restaurant.cash.closing.form</field>
+        <field name="model">restaurant.cash.closing</field>
+        <field name="arch" type="xml">
+            <form string="Penutupan Kasir">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Referensi Penutupan"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Sesi">
+                            <field name="session_id"/>
+                            <field name="config_id" readonly="1"/>
+                            <field name="date"/>
+                            <field name="closed_by" readonly="1"/>
+                            <field name="closed_at" readonly="1"/>
+                        </group>
+                        <group string="Setoran">
+                            <field name="counted_cash"/>
+                            <field name="deposit_proof" filename="deposit_proof_filename" widget="binary"/>
+                            <field name="deposit_proof_filename" invisible="1"/>
+                            <field name="deposit_proof_path" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Catatan Penutupan">
+                        <field name="closing_note" nolabel="1"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_restaurant_cash_closing" model="ir.actions.act_window">
+        <field name="name">Penutupan Kasir</field>
+        <field name="res_model">restaurant.cash.closing</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

@@ -19,14 +19,21 @@
         "views/dashboard_views.xml",
         "views/online_order_views.xml",
         "views/petty_cash_views.xml",
+        "views/cash_closing_views.xml",
+        "views/reconciliation_views.xml",
+        "views/login_templates.xml",
         "views/menus.xml",
+        "data/pos_data.xml",
         "data/seed_data.xml",
+        "data/seed_users.xml",
     ],
     "assets": {
         "point_of_sale._assets_pos": [
+            "pos_restaurant_custom_addons/static/src/shared/**/*",
             "pos_restaurant_custom_addons/static/src/app/**/*",
         ],
         "web.assets_backend": [
+            "pos_restaurant_custom_addons/static/src/shared/**/*",
             "pos_restaurant_custom_addons/static/src/dashboard/**/*",
         ],
     },
