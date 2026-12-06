@@ -267,8 +267,9 @@ class RestaurantDailyReconciliation(models.Model):
 
         cash_sales = self.get_cash_sales(config.id, d)
         non_cash_sales = self.get_non_cash_sales(config.id, d)
-        cash_physical = closing.counted_cash or 0.0
-        cash_deposit = closing.counted_cash or 0.0
+        opening_cash = closing.session_id.cash_register_balance_start or 0.0
+        cash_physical = max(0.0, (closing.counted_cash or 0.0) - opening_cash)
+        cash_deposit = cash_physical
 
         existing = self.sudo().search([("config_id", "=", config.id), ("date", "=", d)], limit=1)
         resolved_edc = (
