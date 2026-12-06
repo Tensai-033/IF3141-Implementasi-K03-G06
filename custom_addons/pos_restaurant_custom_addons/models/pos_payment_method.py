@@ -1,4 +1,8 @@
+import logging
+
 from odoo import api, models
+
+_logger = logging.getLogger(__name__)
 
 EDC_METHOD_NAMES = ("QRIS", "Kartu Debit")
 
@@ -22,9 +26,15 @@ class PosPaymentMethod(models.Model):
             methods |= method or self.create(
                 {"name": name, "journal_id": journal.id, "company_id": company.id}
             )
-        config.payment_method_ids = config.payment_method_ids.filtered(
-            lambda m: m.is_cash_count
-        ) | methods
+        target_methods = config.payment_method_ids.filtered(lambda m: m.is_cash_count) | methods
+        if config.payment_method_ids != target_methods:
+            if config.has_active_session:
+                _logger.warning(
+                    "Melewati pembaruan payment_method_ids pada POS '%s' karena sesi sedang terbuka.",
+                    config.name,
+                )
+            else:
+                config.payment_method_ids = target_methods
 
     @api.model
     def _archive_default_shop(self):
@@ -92,16 +102,33 @@ class PosPaymentMethod(models.Model):
             ]
         ).mapped("res_id")
         if custom_categ_ids:
+            other_categ_ids = set(
+                IrModelData.search(
+                    [
+                        ("module", "!=", "pos_restaurant_custom_addons"),
+                        ("model", "=", "pos.category"),
+                    ]
+                ).mapped("res_id")
+            )
             resto_configs = self.env["pos.config"].sudo().search(
                 [("module_pos_restaurant", "=", True)]
             )
             for cfg in resto_configs:
                 existing_custom = cfg.iface_available_categ_ids.filtered(
-                    lambda c: c.id not in IrModelData.search(
-                        [("module", "!=", "pos_restaurant_custom_addons"), ("model", "=", "pos.category")]
-                    ).mapped("res_id")
+                    lambda c: c.id not in other_categ_ids
                 )
-                target_ids = list(set(custom_categ_ids) | set(existing_custom.ids))
+                target_ids = sorted(set(custom_categ_ids) | set(existing_custom.ids))
+                if (
+                    cfg.limit_categories
+                    and sorted(cfg.iface_available_categ_ids.ids) == target_ids
+                ):
+                    continue
+                if cfg.has_active_session:
+                    _logger.warning(
+                        "Melewati pembaruan kategori POS '%s' karena sesi sedang terbuka.",
+                        cfg.name,
+                    )
+                    continue
                 cfg.write(
                     {
                         "limit_categories": True,
